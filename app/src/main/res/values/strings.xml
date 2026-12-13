@@ -185,6 +185,7 @@
     <string name="pause">Pause</string>
     <!-- Inbox -->
     <string name="inbox">Inbox</string>
+    <string name="folders">Folders</string>
     <string name="show_inbox">Show messages individually</string>
     <string name="show_conversations">Show conversations</string>
     <string name="conversation">Conversation</string>

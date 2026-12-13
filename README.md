@@ -9,9 +9,12 @@ messages; here every received message stands on its own.
 - **Inbox view** (the default; switch with *Show conversations* in the main menu). Each received
   message is a row of its own, newest first. Tapping one opens it and marks only that message as
   read. The conversation view and everything in it work as upstream.
-- **Folders.** A message is either in the inbox or in one folder. Long-press messages to move
-  them, long-press a folder tab to rename or delete it. Deleting a folder returns its messages
-  to the inbox.
+- **Folders.** A message is either in the inbox or in one folder. The folders are in a drawer,
+  opened with the icon in the top bar or by swiping right over the list. Hold a message and
+  drag it: the drawer slides out and the message moves to the folder it is dropped on. The
+  bottom of the drawer creates a folder, and holding one there renames or deletes it. Deleting
+  a folder returns its messages to the inbox.
+- **Search** is an icon in the top bar instead of a permanent field.
 - **One notification per message**, with up to three actions: copy (just the code, when the
   message carries one), delete and mark as read. Messages from saved contacts offer reply first.
 - **The recycle bin is on by default**, because delete is now one tap away on every notification.

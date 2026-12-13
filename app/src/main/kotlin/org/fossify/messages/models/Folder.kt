@@ -12,5 +12,8 @@ data class Folder(
     companion object {
         // messages without a folder are in the inbox, which is not stored
         const val INBOX_ID = 0L
+
+        // stands for a folder that is yet to be created
+        const val NEW_ID = -1L
     }
 }

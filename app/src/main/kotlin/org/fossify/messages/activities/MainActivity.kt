@@ -10,7 +10,9 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
+import android.view.MenuItem
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.SearchView
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
@@ -75,14 +77,14 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 class MainActivity : SimpleActivity() {
-    override var isSearchBarEnabled = true
-    
     private val MAKE_DEFAULT_APP_REQUEST = 1
 
     private var storedTextColor = 0
     private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
+    private var searchMenuItem: MenuItem? = null
+    private val isSearchOpen get() = searchMenuItem?.isActionViewExpanded == true
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
     private val inbox by lazy { InboxController(this, binding) }
@@ -96,10 +98,13 @@ class MainActivity : SimpleActivity() {
         refreshMenuItems()
 
         setupEdgeToEdge(
+            padTopSystem = listOf(binding.inboxDrawer),
+            padBottomSystem = listOf(binding.inboxDrawer),
             padBottomImeAndSystem = listOf(binding.conversationsList, binding.inboxList)
         )
 
         inbox.openWhenLoaded(intent)
+        setupTopBarScrolling()
         checkAndDeleteOldRecycleBinMessages()
         clearAllMessagesIfNeeded {
             loadMessages()
@@ -112,7 +117,7 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        updateMenuColors()
+        setupTopAppBar(binding.mainAppbar, searchMenuItem = searchMenuItem)
         refreshMenuItems()
 
         getOrCreateConversationsAdapter().apply {
@@ -161,8 +166,10 @@ class MainActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
-        return if (binding.mainMenu.isSearchOpen) {
-            binding.mainMenu.closeSearch()
+        return if (inbox.closeDrawer()) {
+            true
+        } else if (isSearchOpen) {
+            searchMenuItem?.collapseActionView()
             true
         } else {
             appLockManager.lock()
@@ -171,29 +178,12 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun setupOptionsMenu() {
-        binding.mainMenu.requireToolbar().inflateMenu(R.menu.menu_main)
-        binding.mainMenu.toggleHideOnScroll(true)
-        binding.mainMenu.setupMenu()
+        binding.mainToolbar.inflateMenu(R.menu.menu_main)
+        setupSearch()
 
-        binding.mainMenu.onSearchClosedListener = {
-            fadeOutSearch()
-        }
-
-        binding.mainMenu.onSearchTextChangedListener = { text ->
-            if (text.isNotEmpty()) {
-                if (binding.searchHolder.alpha < 1f) {
-                    binding.searchHolder.fadeIn()
-                }
-            } else {
-                fadeOutSearch()
-            }
-            searchTextChanged(text)
-        }
-
-        binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
+        binding.mainToolbar.setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.toggle_inbox_view -> toggleInboxView()
-                R.id.create_new_folder -> inbox.createFolder()
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
@@ -204,12 +194,45 @@ class MainActivity : SimpleActivity() {
         }
     }
 
+    // the search field only takes the place of the title once its icon is pressed
+    private fun setupSearch() {
+        searchMenuItem = binding.mainToolbar.menu.findItem(R.id.search)
+        (searchMenuItem!!.actionView as SearchView).apply {
+            isSubmitButtonEnabled = false
+            setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String) = false
+
+                override fun onQueryTextChange(newText: String): Boolean {
+                    if (isSearchOpen) {
+                        if (newText.isNotEmpty()) {
+                            if (binding.searchHolder.alpha < 1f) {
+                                binding.searchHolder.fadeIn()
+                            }
+                        } else {
+                            fadeOutSearch()
+                        }
+                        searchTextChanged(newText)
+                    }
+                    return true
+                }
+            })
+        }
+
+        searchMenuItem!!.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem) = true
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                fadeOutSearch()
+                return true
+            }
+        })
+    }
+
     private fun refreshMenuItems() {
-        binding.mainMenu.requireToolbar().menu.apply {
+        binding.mainToolbar.menu.apply {
             findItem(R.id.toggle_inbox_view).setTitle(
                 if (config.inboxView) R.string.show_conversations else R.string.show_inbox
             )
-            findItem(R.id.create_new_folder).isVisible = config.inboxView
             findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
         }
@@ -229,10 +252,6 @@ class MainActivity : SimpleActivity() {
     private fun storeStateVariables() {
         storedTextColor = getProperTextColor()
         storedFontSize = config.fontSize
-    }
-
-    private fun updateMenuColors() {
-        binding.mainMenu.updateColors()
     }
 
     private fun loadMessages() {
@@ -498,7 +517,16 @@ class MainActivity : SimpleActivity() {
     private fun toggleInboxView() {
         config.inboxView = !config.inboxView
         refreshMenuItems()
+        setupTopBarScrolling()
+        updateTopBarColors(binding.mainAppbar, getRequiredTopBarColor())
         inbox.load()
+    }
+
+    private fun setupTopBarScrolling() {
+        setupMaterialScrollListener(
+            scrollingView = if (config.inboxView) binding.inboxList else binding.conversationsList,
+            topAppBar = binding.mainAppbar
+        )
     }
 
     private fun launchNewConversation() {
@@ -547,7 +575,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun searchTextChanged(text: String, forceUpdate: Boolean = false) {
-        if (!binding.mainMenu.isSearchOpen && !forceUpdate) {
+        if (!isSearchOpen && !forceUpdate) {
             return
         }
 

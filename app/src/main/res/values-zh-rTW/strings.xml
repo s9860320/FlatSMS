@@ -126,6 +126,7 @@
     <string name="sms_error_bluetooth">訊息發送失敗：藍牙錯誤</string>
     <string name="sms_error_fixed_dialing">訊息未送出：被固定的撥號阻擋</string>
     <string name="inbox">收件匣</string>
+    <string name="folders">資料夾</string>
     <string name="show_inbox">逐則顯示簡訊</string>
     <string name="show_conversations">顯示對話</string>
     <string name="conversation">對話</string>

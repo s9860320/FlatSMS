@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.fossify.commons.views.MyTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/folder_background"
+    android:drawablePadding="@dimen/activity_margin"
+    android:ellipsize="end"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:paddingHorizontal="@dimen/big_margin"
+    android:paddingVertical="@dimen/activity_margin"
+    android:textSize="@dimen/bigger_text_size"
+    tools:text="Inbox (3)" />

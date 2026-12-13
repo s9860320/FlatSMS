@@ -1,6 +1,7 @@
 package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
+import android.content.ClipData
 import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.Menu
@@ -35,6 +36,7 @@ import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.notificationHelper
 import org.fossify.messages.extensions.updateLastConversationMessage
+import org.fossify.messages.helpers.DraggedMessages
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.models.Folder
 import org.fossify.messages.models.Message
@@ -54,7 +56,6 @@ class InboxAdapter(
     private var fontSize = activity.getTextSize()
 
     init {
-        setupDragListener(true)
         setHasStableIds(true)
     }
 
@@ -106,6 +107,18 @@ class InboxAdapter(
         val message = getItem(position)
         holder.bindView(message, allowSingleClick = true, allowLongClick = true) { itemView, _ ->
             setupView(itemView, message)
+        }
+
+        // holding on selects as usual, and moving from there carries the selection to a folder
+        holder.itemView.setOnLongClickListener {
+            holder.viewLongClicked()
+            it.startDragAndDrop(
+                ClipData(null, arrayOf(DRAG_MIME_TYPE), ClipData.Item("")),
+                View.DragShadowBuilder(it),
+                DraggedMessages(getSelectedItems()),
+                0
+            )
+            true
         }
         bindViewHolder(holder)
     }
@@ -169,33 +182,38 @@ class InboxAdapter(
         refreshAndFinishActMode()
     }
 
+    /** Asks for the name of the folder first when it is yet to be created. */
+    fun moveToFolder(messages: List<Message>, folderId: Long) {
+        if (folderId == Folder.NEW_ID) {
+            FolderNameDialog(activity) { name ->
+                ensureBackgroundThread {
+                    storeFolder(messages, activity.foldersDB.insertFolder(Folder(name = name)))
+                }
+            }
+        } else {
+            ensureBackgroundThread {
+                storeFolder(messages, folderId)
+            }
+        }
+    }
+
     private fun askMoveToFolder(messages: List<Message>) {
         ensureBackgroundThread {
             val folders = activity.foldersDB.getFolders()
             val targets = listOf(Folder.INBOX_ID to activity.getString(R.string.inbox)) +
                 folders.map { it.id to it.name } +
-                (NEW_FOLDER to activity.getString(org.fossify.commons.R.string.create_new_folder))
+                (Folder.NEW_ID to activity.getString(org.fossify.commons.R.string.create_new_folder))
 
             val items = targets.mapIndexed { index, (folderId, name) -> RadioItem(index, name, folderId) }
             activity.runOnUiThread {
-                RadioGroupDialog(activity, ArrayList(items), titleId = R.string.move_to_folder) { folderId ->
-                    if (folderId == NEW_FOLDER) {
-                        FolderNameDialog(activity) { name ->
-                            ensureBackgroundThread {
-                                moveToFolder(messages, activity.foldersDB.insertFolder(Folder(name = name)))
-                            }
-                        }
-                    } else {
-                        ensureBackgroundThread {
-                            moveToFolder(messages, folderId as Long)
-                        }
-                    }
+                RadioGroupDialog(activity, ArrayList(items), titleId = R.string.move_to_folder) {
+                    moveToFolder(messages, it as Long)
                 }
             }
         }
     }
 
-    private fun moveToFolder(messages: List<Message>, folderId: Long) {
+    private fun storeFolder(messages: List<Message>, folderId: Long) {
         if (folderId == Folder.INBOX_ID) {
             messages.forEach { activity.foldersDB.removeMessageFolder(it.id, it.isMMS) }
         } else {
@@ -279,6 +297,6 @@ class InboxAdapter(
         private const val BODY_SIZE = 0.9f
         private const val DATE_SIZE = 0.8f
         private const val READ_ALPHA = 0.7f
-        private const val NEW_FOLDER = -1L
+        private const val DRAG_MIME_TYPE = "application/x-inbox-messages"
     }
 }
