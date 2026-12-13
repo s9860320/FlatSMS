@@ -103,7 +103,6 @@ class MainActivity : SimpleActivity() {
             padBottomImeAndSystem = listOf(binding.conversationsList, binding.inboxList)
         )
 
-        inbox.openWhenLoaded(intent)
         setupTopBarScrolling()
         checkAndDeleteOldRecycleBinMessages()
         clearAllMessagesIfNeeded {
@@ -147,12 +146,6 @@ class MainActivity : SimpleActivity() {
         binding.conversationsProgressBar.setIndicatorColor(properPrimaryColor)
         binding.conversationsProgressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
         checkShortcut()
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        inbox.openWhenLoaded(intent)
-        inbox.load()
     }
 
     override fun onPause() {

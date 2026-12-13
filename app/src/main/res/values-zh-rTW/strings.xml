@@ -129,7 +129,6 @@
     <string name="folders">資料夾</string>
     <string name="show_inbox">逐則顯示簡訊</string>
     <string name="show_conversations">顯示對話</string>
-    <string name="conversation">對話</string>
     <string name="move_to_folder">移到資料夾</string>
     <string name="folder_name">資料夾名稱</string>
     <string name="delete_folder_confirmation">要刪除資料夾「%s」嗎？裡面的簡訊會回到收件匣。</string>

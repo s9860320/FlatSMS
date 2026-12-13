@@ -132,7 +132,7 @@ class InboxAdapter(
         }
     }
 
-    fun askConfirmDelete(messages: List<Message>) {
+    private fun askConfirmDelete(messages: List<Message>) {
         val items = resources.getQuantityString(R.plurals.delete_messages, messages.size, messages.size)
         val useRecycleBin = activity.config.useRecycleBin
         val baseString = if (useRecycleBin) {

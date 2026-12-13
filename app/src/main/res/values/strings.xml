@@ -188,7 +188,6 @@
     <string name="folders">Folders</string>
     <string name="show_inbox">Show messages individually</string>
     <string name="show_conversations">Show conversations</string>
-    <string name="conversation">Conversation</string>
     <string name="move_to_folder">Move to folder</string>
     <string name="folder_name">Folder name</string>
     <string name="delete_folder_confirmation">Delete the folder \"%s\"? Its messages will return to the inbox.</string>

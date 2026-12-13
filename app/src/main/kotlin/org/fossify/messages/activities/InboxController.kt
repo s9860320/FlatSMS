@@ -21,16 +21,14 @@ import org.fossify.messages.adapters.InboxAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
 import org.fossify.messages.databinding.ItemFolderBinding
 import org.fossify.messages.dialogs.FolderNameDialog
-import org.fossify.messages.dialogs.InboxMessageDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.foldersDB
 import org.fossify.messages.extensions.getReceivedMessages
-import org.fossify.messages.extensions.markMessagesRead
 import org.fossify.messages.helpers.DrawerSwipeListener
 import org.fossify.messages.helpers.FolderDropListener
-import org.fossify.messages.helpers.IS_MMS
-import org.fossify.messages.helpers.MESSAGE_ID
-import org.fossify.messages.helpers.refreshConversations
+import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.THREAD_ID
+import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Folder
 import org.fossify.messages.models.Message
 
@@ -45,9 +43,8 @@ class InboxController(
     private var folders = listOf<Folder>()
     private var messagesByFolder = mapOf<Long, List<Message>>()
     private var currentFolderId = Folder.INBOX_ID
-    private var messageToOpen: Pair<Long, Boolean>? = null
 
-    private val adapter = InboxAdapter(activity, binding.inboxList) { openMessage(it) }
+    private val adapter = InboxAdapter(activity, binding.inboxList) { openConversation(it) }
         .also { binding.inboxList.adapter = it }
 
     init {
@@ -83,15 +80,6 @@ class InboxController(
         binding.inboxDrawerTitle.setTextColor(activity.getProperPrimaryColor())
         binding.inboxNewFolder.root.setIcon(org.fossify.commons.R.drawable.ic_plus_vector, textColor)
         showFolders()
-    }
-
-    /** A notification of a message leads here, to show that message once the inbox has it. */
-    fun openWhenLoaded(intent: Intent) {
-        val messageId = intent.getLongExtra(MESSAGE_ID, -1L)
-        if (messageId != -1L) {
-            messageToOpen = messageId to intent.getBooleanExtra(IS_MMS, false)
-            intent.removeExtra(MESSAGE_ID)
-        }
     }
 
     /** Returns whether there was an open drawer to close. */
@@ -130,11 +118,6 @@ class InboxController(
                 messagesByFolder = newMessagesByFolder
                 showFolders()
                 showCurrentFolder()
-
-                val (messageId, isMms) = messageToOpen ?: return@runOnUiThread
-                messageToOpen = null
-                messages.firstOrNull { it.id == messageId && it.isMMS == isMms }
-                    ?.let { openMessage(it) }
             }
         }
     }
@@ -211,16 +194,13 @@ class InboxController(
         }
     }
 
-    private fun openMessage(message: Message) {
-        InboxMessageDialog(activity, message) {
-            adapter.askConfirmDelete(listOf(message))
-        }
-
-        if (!message.read) {
-            ensureBackgroundThread {
-                activity.markMessagesRead(listOf(message))
-                refreshConversations()
-            }
+    // a message opens in its conversation, where it can be answered right away
+    private fun openConversation(message: Message) {
+        Intent(activity, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, message.threadId)
+            putExtra(THREAD_TITLE, message.senderName)
+            putExtra(SEARCHED_MESSAGE_ID, message.id)
+            activity.startActivity(this)
         }
     }
 

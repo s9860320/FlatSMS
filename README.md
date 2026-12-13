@@ -7,8 +7,8 @@ of codes, receipts and bookings often share one number, so grouping by number mi
 messages; here every received message stands on its own.
 
 - **Inbox view** (the default; switch with *Show conversations* in the main menu). Each received
-  message is a row of its own, newest first. Tapping one opens it and marks only that message as
-  read. The conversation view and everything in it work as upstream.
+  message is a row of its own, newest first. Tapping one opens its conversation at that message,
+  ready for a reply. The conversation view and everything in it work as upstream.
 - **Folders.** A message is either in the inbox or in one folder. The folders are in a drawer,
   opened with the icon in the top bar or by swiping right over the list. Hold a message and
   drag it: the drawer slides out and the message moves to the folder it is dropped on. The

@@ -19,7 +19,6 @@ import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
-import org.fossify.messages.activities.MainActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.shortcutHelper
@@ -126,18 +125,11 @@ class NotificationHelper(private val context: Context) {
             .forEach { notificationManager.cancel(tag, it.id) }
     }
 
-    // with the inbox as the main view a notification leads to its message, not to the thread
+    // leads to the notified message itself, which need not be the newest of its conversation
     private fun getContentIntent(message: IncomingMessage): PendingIntent {
-        val intent = if (context.config.inboxView) {
-            Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(MESSAGE_ID, message.id)
-                putExtra(IS_MMS, message.isMms)
-            }
-        } else {
-            Intent(context, ThreadActivity::class.java).apply {
-                putExtra(THREAD_ID, message.threadId)
-            }
+        val intent = Intent(context, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, message.threadId)
+            putExtra(SEARCHED_MESSAGE_ID, message.id)
         }
 
         return PendingIntent.getActivity(
