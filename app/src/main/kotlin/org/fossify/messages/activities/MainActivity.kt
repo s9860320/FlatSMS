@@ -85,6 +85,7 @@ class MainActivity : SimpleActivity() {
     private var bus: EventBus? = null
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
+    private val inbox by lazy { InboxController(this, binding) }
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -94,8 +95,11 @@ class MainActivity : SimpleActivity() {
         setupOptionsMenu()
         refreshMenuItems()
 
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
+        setupEdgeToEdge(
+            padBottomImeAndSystem = listOf(binding.conversationsList, binding.inboxList)
+        )
 
+        inbox.openWhenLoaded(intent)
         checkAndDeleteOldRecycleBinMessages()
         clearAllMessagesIfNeeded {
             loadMessages()
@@ -123,6 +127,11 @@ class MainActivity : SimpleActivity() {
             updateDrafts()
         }
 
+        inbox.updateStyle(
+            textColorChanged = storedTextColor != getProperTextColor(),
+            fontSizeChanged = storedFontSize != config.fontSize
+        )
+
         updateTextColors(binding.mainCoordinator)
         binding.searchHolder.setBackgroundColor(getProperBackgroundColor())
 
@@ -133,6 +142,12 @@ class MainActivity : SimpleActivity() {
         binding.conversationsProgressBar.setIndicatorColor(properPrimaryColor)
         binding.conversationsProgressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
         checkShortcut()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        inbox.openWhenLoaded(intent)
+        inbox.load()
     }
 
     override fun onPause() {
@@ -177,6 +192,8 @@ class MainActivity : SimpleActivity() {
 
         binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
             when (menuItem.itemId) {
+                R.id.toggle_inbox_view -> toggleInboxView()
+                R.id.create_new_folder -> inbox.createFolder()
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.settings -> launchSettings()
@@ -189,6 +206,10 @@ class MainActivity : SimpleActivity() {
 
     private fun refreshMenuItems() {
         binding.mainMenu.requireToolbar().menu.apply {
+            findItem(R.id.toggle_inbox_view).setTitle(
+                if (config.inboxView) R.string.show_conversations else R.string.show_inbox
+            )
+            findItem(R.id.create_new_folder).isVisible = config.inboxView
             findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
             findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
         }
@@ -276,6 +297,7 @@ class MainActivity : SimpleActivity() {
     private fun initMessenger() {
         checkWhatsNewDialog()
         storeStateVariables()
+        inbox.load()
         getCachedConversations()
         binding.noConversationsPlaceholder2.setOnClickListener {
             launchNewConversation()
@@ -471,6 +493,12 @@ class MainActivity : SimpleActivity() {
             putExtra(THREAD_TITLE, conversation.title)
             startActivity(this)
         }
+    }
+
+    private fun toggleInboxView() {
+        config.inboxView = !config.inboxView
+        refreshMenuItems()
+        inbox.load()
     }
 
     private fun launchNewConversation() {

@@ -1,4 +1,37 @@
 # Fossify Messages
+
+## About this fork
+
+A personal fork that treats SMS as an inbox of notifications instead of a set of chats. Senders
+of codes, receipts and bookings often share one number, so grouping by number mixes unrelated
+messages; here every received message stands on its own.
+
+- **Inbox view** (the default; switch with *Show conversations* in the main menu). Each received
+  message is a row of its own, newest first. Tapping one opens it and marks only that message as
+  read. The conversation view and everything in it work as upstream.
+- **Folders.** A message is either in the inbox or in one folder. Long-press messages to move
+  them, long-press a folder tab to rename or delete it. Deleting a folder returns its messages
+  to the inbox.
+- **One notification per message**, with up to three actions: copy (just the code, when the
+  message carries one), delete and mark as read. Messages from saved contacts offer reply first.
+- **The recycle bin is on by default**, because delete is now one tap away on every notification.
+
+Design notes:
+
+- The inbox reads the telephony provider directly; nothing about messages is stored twice.
+- Folder data lives in its own database (`inbox.db`), so upstream schema changes never collide
+  with it. A message is identified by provider id, SMS/MMS and date: the provider reuses ids of
+  deleted messages, and the date keeps a stale entry from attaching itself to a newer message.
+- Folders are filled by hand. There are no sorting rules.
+
+Known limits:
+
+- Folder membership does not survive moving to another phone or restoring a backup, since
+  message ids change.
+- Received MMS are read one at a time, so an inbox with very many of them loads slowly.
+- The app still carries the Fossify name and application id. Both must change before this is
+  handed to anyone else.
+
 <img alt="Logo" src="graphics/icon.webp" width="120" />
 
 <a href='https://play.google.com/store/apps/details?id=org.fossify.messages'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.messages/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.messages"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>

@@ -4,6 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:ignore="AppCompatResource,AlwaysShowAction">
     <item
+        android:id="@+id/toggle_inbox_view"
+        android:showAsAction="never"
+        android:title="@string/show_conversations"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/create_new_folder"
+        android:showAsAction="never"
+        android:title="@string/create_new_folder"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/show_recycle_bin"
         android:showAsAction="never"
         android:title="@string/show_the_recycle_bin"

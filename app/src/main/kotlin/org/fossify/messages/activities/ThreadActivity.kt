@@ -78,7 +78,6 @@ import org.fossify.commons.extensions.isVisible
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.maybeShowNumberPickerDialog
 import org.fossify.commons.extensions.normalizeString
-import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.openRequestExactAlarmSettings
 import org.fossify.commons.extensions.realScreenSize
@@ -141,6 +140,7 @@ import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.moveMessageToRecycleBin
+import org.fossify.messages.extensions.notificationHelper
 import org.fossify.messages.extensions.onScroll
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
 import org.fossify.messages.extensions.renameConversation
@@ -285,7 +285,7 @@ class ThreadActivity : SimpleActivity() {
 
         isActivityVisible = true
 
-        notificationManager.cancel(threadId.hashCode())
+        notificationHelper.cancelThreadNotifications(threadId)
 
         ensureBackgroundThread {
             val newConv = conversationsDB.getConversationWithThreadId(threadId)
@@ -1863,7 +1863,7 @@ class ThreadActivity : SimpleActivity() {
         allMessagesFetched = false
 
         if (isActivityVisible) {
-            notificationManager.cancel(threadId.hashCode())
+            notificationHelper.cancelThreadNotifications(threadId)
         }
 
         val messageSnapshot = messages.toSortedMessages()

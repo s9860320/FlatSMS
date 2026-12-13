@@ -50,6 +50,7 @@ import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
+import org.fossify.messages.databases.InboxDatabase
 import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.helpers.AttachmentUtils.parseAttachmentNames
 import org.fossify.messages.helpers.Config
@@ -63,6 +64,7 @@ import org.fossify.messages.helpers.generateRandomId
 import org.fossify.messages.interfaces.AttachmentsDao
 import org.fossify.messages.interfaces.ConversationsDao
 import org.fossify.messages.interfaces.DraftsDao
+import org.fossify.messages.interfaces.FoldersDao
 import org.fossify.messages.interfaces.MessageAttachmentsDao
 import org.fossify.messages.interfaces.MessagesDao
 import org.fossify.messages.messaging.MessagingUtils
@@ -100,6 +102,9 @@ val Context.messagesDB: MessagesDao
 val Context.draftsDB: DraftsDao
     get() = getMessagesDB().DraftsDao()
 
+val Context.foldersDB: FoldersDao
+    get() = InboxDatabase.getInstance(this).FoldersDao()
+
 val Context.notificationHelper
     get() = NotificationHelper(this)
 
@@ -111,11 +116,10 @@ val Context.smsSender
 
 val Context.shortcutHelper get() = ShortcutHelper(this)
 
-fun Context.getMessages(
-    threadId: Long,
-    dateFrom: Int = -1,
-    includeScheduledMessages: Boolean = true,
-    limit: Int = MESSAGES_LIMIT,
+private fun Context.getSms(
+    selection: String,
+    selectionArgs: Array<String>,
+    sortOrder: String,
 ): ArrayList<Message> {
     val uri = Sms.CONTENT_URI
     val projection = arrayOf(
@@ -130,14 +134,9 @@ fun Context.getMessages(
         Sms.STATUS
     )
 
-    val rangeQuery = if (dateFrom == -1) "" else "AND ${Sms.DATE} < ${dateFrom.toLong() * 1000}"
-    val selection = "${Sms.THREAD_ID} = ? $rangeQuery"
-    val selectionArgs = arrayOf(threadId.toString())
-    val sortOrder = "${Sms.DATE} DESC LIMIT $limit"
-
     val blockStatus = HashMap<String, Boolean>()
     val blockedNumbers = getBlockedNumbers()
-    var messages = ArrayList<Message>()
+    val messages = ArrayList<Message>()
     queryCursor(uri, projection, selection, selectionArgs, sortOrder, showErrors = true) { cursor ->
         val senderNumber = cursor.getStringValue(Sms.ADDRESS) ?: return@queryCursor
         val isNumberBlocked = blockStatus.getOrPut(senderNumber) { isNumberBlocked(senderNumber, blockedNumbers) }
@@ -194,6 +193,21 @@ fun Context.getMessages(
         messages.add(message)
     }
 
+    return messages
+}
+
+fun Context.getMessages(
+    threadId: Long,
+    dateFrom: Int = -1,
+    includeScheduledMessages: Boolean = true,
+    limit: Int = MESSAGES_LIMIT,
+): ArrayList<Message> {
+    val rangeQuery = if (dateFrom == -1) "" else "AND ${Sms.DATE} < ${dateFrom.toLong() * 1000}"
+    val selection = "${Sms.THREAD_ID} = ? $rangeQuery"
+    val selectionArgs = arrayOf(threadId.toString())
+    val sortOrder = "${Sms.DATE} DESC LIMIT $limit"
+
+    var messages = getSms(selection, selectionArgs, sortOrder)
     messages.addAll(getMMS(threadId, sortOrder, dateFrom))
 
     if (includeScheduledMessages) {
@@ -213,6 +227,26 @@ fun Context.getMessages(
         .toMutableList() as ArrayList<Message>
 
     return messages
+}
+
+/** Every received SMS and MMS as an entry of its own, newest first. */
+fun Context.getReceivedMessages(): List<Message> {
+    val messages = getSms(
+        selection = "${Sms.TYPE} = ?",
+        selectionArgs = arrayOf(Sms.MESSAGE_TYPE_INBOX.toString()),
+        sortOrder = "${Sms.DATE} DESC"
+    )
+    messages.addAll(getMMS(uri = Mms.Inbox.CONTENT_URI))
+
+    val recycledMessages = if (config.useRecycleBin) {
+        messagesDB.getAllRecycleBinMessages()
+    } else {
+        emptyList()
+    }
+
+    return messages
+        .filterNotInByKey(recycledMessages) { it.getStableId() }
+        .sortedWith(compareByDescending<Message> { it.date }.thenByDescending { it.id })
 }
 
 // as soon as a message contains multiple recipients it counts as an MMS instead of SMS
@@ -1003,6 +1037,14 @@ fun Context.markMessageRead(id: Long, isMMS: Boolean) {
     val selectionArgs = arrayOf(id.toString())
     contentResolver.update(uri, contentValues, selection, selectionArgs)
     messagesDB.markRead(id)
+}
+
+fun Context.markMessagesRead(messages: List<Message>) {
+    messages.forEach {
+        markMessageRead(it.id, it.isMMS)
+        notificationHelper.cancelMessageNotification(it.threadId, it.id, it.isMMS)
+    }
+    updateLastConversationMessage(messages.map { it.threadId }.toSet())
 }
 
 fun Context.markThreadMessagesRead(threadId: Long) {

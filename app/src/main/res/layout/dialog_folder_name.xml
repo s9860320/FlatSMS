@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<org.fossify.commons.views.MyTextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/folder_name_input_layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="@string/folder_name"
+    android:paddingStart="@dimen/big_margin"
+    android:paddingTop="@dimen/big_margin"
+    android:paddingEnd="@dimen/big_margin">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/folder_name_edit_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:imeOptions="actionDone"
+        android:inputType="text"
+        android:maxLength="30"
+        android:maxLines="1" />
+
+</org.fossify.commons.views.MyTextInputLayout>
