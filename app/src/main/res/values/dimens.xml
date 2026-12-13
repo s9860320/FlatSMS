@@ -11,6 +11,8 @@
     <dimen name="vcard_property_start_margin">64dp</dimen>
     <dimen name="small_icon_size">20dp</dimen>
     <dimen name="inbox_drawer_width">232dp</dimen>
+    <dimen name="notification_button_size">40dp</dimen>
+    <dimen name="notification_button_padding">10dp</dimen>
     <dimen name="medium_icon_size">36dp</dimen>
     <dimen name="attachment_button_height">96dp</dimen>
     <dimen name="attachment_button_width">90dp</dimen>

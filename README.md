@@ -17,6 +17,8 @@ messages; here every received message stands on its own.
 - **Search** is an icon in the top bar instead of a permanent field.
 - **One notification per message**, with up to three actions: copy (just the code, when the
   message carries one), delete and mark as read. Messages from saved contacts offer reply first.
+  The system shows actions on unfolded notifications only, so a folded one has copy and delete
+  icons of its own, and each message is kept out of the bundle that would hide them.
 - **The recycle bin is on by default**, because delete is now one tap away on every notification.
 
 Design notes:
