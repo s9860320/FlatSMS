@@ -1,0 +1,3 @@
+FlatSMS 1.1.0:
+- Selective Markdown export (Copy / Share / Save .md) for AI agents and n8n, 100% offline
+- Optional periodic export reminder (Weekly / Biweekly / Monthly) with 1-tap actions

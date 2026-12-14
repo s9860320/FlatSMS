@@ -122,3 +122,14 @@ fun generateStableId(type: Int, key: Long): Long {
     require(type in 0 until (1 shl THREAD_TYPE_BITS))
     return (type.toLong() shl THREAD_TYPE_SHIFT) or (key and THREAD_KEY_MASK)
 }
+
+// Export reminder
+const val EXPORT_REMINDER_ENABLED = "export_reminder_enabled"
+const val EXPORT_REMINDER_INTERVAL_DAYS = "export_reminder_interval_days"
+const val LAST_EXPORT_TIMESTAMP = "last_export_timestamp"
+const val EXPORT_REMINDER_SNOOZED_UNTIL = "export_reminder_snoozed_until"
+const val EXPORT_REMINDER_CHANNEL_ID = "flatsms_export_reminder"
+const val EXPORT_REMINDER_NOTIFICATION_ID = 9001
+const val ACTION_EXPORT_REMINDER_CHECK = "io.github.s9860320.flatsms.action.EXPORT_REMINDER_CHECK"
+const val ACTION_EXPORT_REMINDER_SNOOZE = "io.github.s9860320.flatsms.action.EXPORT_REMINDER_SNOOZE"
+const val ACTION_EXPORT_REMINDER_DISABLE = "io.github.s9860320.flatsms.action.EXPORT_REMINDER_DISABLE"

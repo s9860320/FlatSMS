@@ -121,5 +121,22 @@
     <string name="copy_value">%s をコピー</string>
     <string name="enable_recycle_bin">ゴミ箱を有効にする</string>
     <string name="enable_recycle_bin_summary">削除したメッセージはゴミ箱へ移動し、30日後に完全削除されます</string>
+    <string name="export_markdown">Markdown としてエクスポート</string>
+    <string name="export_action_copy">クリップボードにコピー</string>
+    <string name="export_action_share">.md ファイルを共有</string>
+    <string name="export_action_save">.md ファイルを保存</string>
+    <string name="export_too_large_for_clipboard">内容が大きすぎるためコピーできません。共有または保存を使用してください。</string>
+    <string name="export_reminder">エクスポート通知</string>
+    <string name="enable_export_reminder">定期エクスポート通知</string>
+    <string name="export_reminder_frequency">通知頻度</string>
+    <string name="export_reminder_weekly">毎週</string>
+    <string name="export_reminder_biweekly">隔週</string>
+    <string name="export_reminder_monthly">毎月</string>
+    <string name="export_reminder_title">SMS の整理・エクスポート時期です</string>
+    <string name="export_reminder_body_days">前回のエクスポートから %d 日が経過しました。新しいメッセージをエクスポートしますか？</string>
+    <string name="export_reminder_body_first">SMS を Markdown 形式で整理・エクスポートしますか？</string>
+    <string name="export_reminder_action_open">今すぐ開く</string>
+    <string name="export_reminder_action_later">後で通知</string>
+    <string name="export_reminder_action_disable">通知をオフ</string>
 </resources>
 

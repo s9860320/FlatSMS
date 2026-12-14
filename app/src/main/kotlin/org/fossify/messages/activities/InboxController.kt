@@ -26,6 +26,7 @@ import org.fossify.messages.extensions.foldersDB
 import org.fossify.messages.extensions.getReceivedMessages
 import org.fossify.messages.helpers.DrawerSwipeListener
 import org.fossify.messages.helpers.FolderDropListener
+import org.fossify.messages.helpers.InboxExportHelper
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -39,13 +40,18 @@ import org.fossify.messages.models.Message
 class InboxController(
     private val activity: SimpleActivity,
     private val binding: ActivityMainBinding,
+    private val onRequestSaveMarkdown: (fileName: String, folderName: String, messages: List<Message>) -> Unit,
 ) {
     private var folders = listOf<Folder>()
     private var messagesByFolder = mapOf<Long, List<Message>>()
     private var currentFolderId = Folder.INBOX_ID
 
-    private val adapter = InboxAdapter(activity, binding.inboxList) { openConversation(it) }
-        .also { binding.inboxList.adapter = it }
+    private val adapter = InboxAdapter(
+        activity = activity,
+        recyclerView = binding.inboxList,
+        onExportMessages = { askExportMarkdown(it) },
+        itemClick = { openConversation(it) }
+    ).also { binding.inboxList.adapter = it }
 
     init {
         binding.inboxNewFolder.root.apply {
@@ -242,6 +248,31 @@ class InboxController(
     companion object {
         private const val FOLDER_RENAME = 1
         private const val FOLDER_DELETE = 2
+    }
+
+    private fun currentFolderName(): String {
+        return folders.firstOrNull { it.id == currentFolderId }?.name
+            ?: activity.getString(R.string.inbox)
+    }
+
+    private fun askExportMarkdown(messages: List<Message>) {
+        val folderName = currentFolderName()
+        val items = arrayListOf(
+            RadioItem(0, activity.getString(R.string.export_action_copy)),
+            RadioItem(1, activity.getString(R.string.export_action_share)),
+            RadioItem(2, activity.getString(R.string.export_action_save)),
+        )
+        RadioGroupDialog(activity, items, titleId = R.string.export_markdown) { choice ->
+            when (choice as Int) {
+                0 -> InboxExportHelper.copyAsMarkdown(activity, folderName, messages)
+                1 -> InboxExportHelper.shareAsMarkdown(activity, folderName, messages)
+                2 -> onRequestSaveMarkdown(
+                    InboxExportHelper.defaultFileName(folderName),
+                    folderName,
+                    messages
+                )
+            }
+        }
     }
 }
 

@@ -46,6 +46,7 @@ import org.fossify.messages.models.MessageFolder
 class InboxAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
+    private val onExportMessages: (List<Message>) -> Unit = {},
     itemClick: (Message) -> Unit,
 ) : MyRecyclerViewListAdapter<Message>(
     activity = activity,
@@ -83,6 +84,10 @@ class InboxAdapter(
             R.id.cab_delete -> askConfirmDelete(messages)
             R.id.cab_mark_as_read -> markAsRead(messages)
             R.id.cab_select_all -> selectAll()
+            R.id.cab_export_markdown -> {
+                onExportMessages(messages)
+                finishActMode()
+            }
         }
     }
 

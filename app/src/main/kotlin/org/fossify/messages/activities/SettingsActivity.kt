@@ -1,6 +1,8 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import android.provider.Settings
+import androidx.core.app.NotificationManagerCompat
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
@@ -34,6 +36,7 @@ import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
+import org.fossify.messages.helpers.ExportReminderScheduler
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
@@ -117,6 +120,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseRecycleBin()
         setupEmptyRecycleBin()
         setupAppPasswordProtection()
+        setupExportReminder()
         setupMessagesExport()
         setupMessagesImport()
         updateTextColors(binding.settingsNestedScrollview)
@@ -135,6 +139,7 @@ class SettingsActivity : SimpleActivity() {
             binding.settingsArchivedMessagesLabel,
             binding.settingsRecycleBinLabel,
             binding.settingsSecurityLabel,
+            binding.settingsExportReminderLabel,
             binding.settingsMigratingLabel
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
@@ -454,4 +459,57 @@ class SettingsActivity : SimpleActivity() {
             else -> R.string.mms_file_size_limit_none
         }
     )
+
+    private fun setupExportReminder() = binding.apply {
+        settingsExportReminder.isChecked = config.exportReminderEnabled
+        updateExportReminderFrequencyView()
+
+        settingsExportReminderHolder.setOnClickListener {
+            settingsExportReminder.toggle()
+            val enabled = settingsExportReminder.isChecked
+            if (enabled && !NotificationManagerCompat.from(this@SettingsActivity).areNotificationsEnabled()) {
+                settingsExportReminder.isChecked = false
+                toast(org.fossify.commons.R.string.notifications_disabled)
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                }
+                startActivity(intent)
+                return@setOnClickListener
+            }
+            config.exportReminderEnabled = enabled
+            if (enabled && config.lastExportTimestamp == 0L) {
+                config.exportReminderSnoozedUntil =
+                    System.currentTimeMillis() + config.exportReminderIntervalDays * ExportReminderScheduler.DAY_MILLIS
+            }
+            ExportReminderScheduler.schedule(this@SettingsActivity, forceReschedule = true)
+            updateExportReminderFrequencyView()
+        }
+
+        settingsExportReminderIntervalHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(7, getString(R.string.export_reminder_weekly)),
+                RadioItem(14, getString(R.string.export_reminder_biweekly)),
+                RadioItem(30, getString(R.string.export_reminder_monthly)),
+            )
+            RadioGroupDialog(
+                this@SettingsActivity,
+                items,
+                config.exportReminderIntervalDays,
+                titleId = R.string.export_reminder_frequency
+            ) {
+                config.exportReminderIntervalDays = it as Int
+                ExportReminderScheduler.schedule(this@SettingsActivity, forceReschedule = true)
+                updateExportReminderFrequencyView()
+            }
+        }
+    }
+
+    private fun updateExportReminderFrequencyView() = binding.apply {
+        settingsExportReminderIntervalHolder.beVisibleIf(config.exportReminderEnabled)
+        settingsExportReminderInterval.text = when (config.exportReminderIntervalDays) {
+            14 -> getString(R.string.export_reminder_biweekly)
+            30 -> getString(R.string.export_reminder_monthly)
+            else -> getString(R.string.export_reminder_weekly)
+        }
+    }
 }

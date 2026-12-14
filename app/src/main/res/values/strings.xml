@@ -199,4 +199,21 @@
     -->
     <string name="enable_recycle_bin">Enable recycle bin</string>
     <string name="enable_recycle_bin_summary">Deleted messages move to the recycle bin and are permanently deleted after 30 days</string>
+    <string name="export_markdown">Export as Markdown</string>
+    <string name="export_action_copy">Copy to clipboard</string>
+    <string name="export_action_share">Share .md file</string>
+    <string name="export_action_save">Save .md file</string>
+    <string name="export_too_large_for_clipboard">Selection is too large for clipboard; please use Share or Save instead.</string>
+    <string name="export_reminder">Export reminder</string>
+    <string name="enable_export_reminder">Periodic export reminder</string>
+    <string name="export_reminder_frequency">Reminder frequency</string>
+    <string name="export_reminder_weekly">Weekly</string>
+    <string name="export_reminder_biweekly">Every 2 weeks</string>
+    <string name="export_reminder_monthly">Monthly</string>
+    <string name="export_reminder_title">Time to review &amp; export SMS</string>
+    <string name="export_reminder_body_days">It has been %d days since your last export. Ready to organize and export new messages?</string>
+    <string name="export_reminder_body_first">Ready to organize and export your SMS as Markdown?</string>
+    <string name="export_reminder_action_open">Export now</string>
+    <string name="export_reminder_action_later">Remind later</string>
+    <string name="export_reminder_action_disable">Turn off</string>
 </resources>

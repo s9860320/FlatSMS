@@ -155,4 +155,20 @@ class Config(context: Context) : BaseConfig(context) {
     var inboxView: Boolean
         get() = prefs.getBoolean(INBOX_VIEW, true)
         set(inboxView) = prefs.edit().putBoolean(INBOX_VIEW, inboxView).apply()
+
+    var exportReminderEnabled: Boolean
+        get() = prefs.getBoolean(EXPORT_REMINDER_ENABLED, false)
+        set(enabled) = prefs.edit().putBoolean(EXPORT_REMINDER_ENABLED, enabled).apply()
+
+    var exportReminderIntervalDays: Int
+        get() = prefs.getInt(EXPORT_REMINDER_INTERVAL_DAYS, ExportReminderScheduler.DEFAULT_INTERVAL_DAYS)
+        set(days) = prefs.edit().putInt(EXPORT_REMINDER_INTERVAL_DAYS, days).apply()
+
+    var lastExportTimestamp: Long
+        get() = prefs.getLong(LAST_EXPORT_TIMESTAMP, 0L)
+        set(ts) = prefs.edit().putLong(LAST_EXPORT_TIMESTAMP, ts).apply()
+
+    var exportReminderSnoozedUntil: Long
+        get() = prefs.getLong(EXPORT_REMINDER_SNOOZED_UNTIL, 0L)
+        set(ts) = prefs.edit().putLong(EXPORT_REMINDER_SNOOZED_UNTIL, ts).apply()
 }

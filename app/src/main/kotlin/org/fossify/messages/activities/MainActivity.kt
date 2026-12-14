@@ -3,6 +3,8 @@ package org.fossify.messages.activities
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.provider.DocumentsContract
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
@@ -67,6 +69,7 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.helpers.InboxExportHelper
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -89,7 +92,30 @@ class MainActivity : SimpleActivity() {
     private val isSearchOpen get() = searchMenuItem?.isActionViewExpanded == true
 
     private val binding by viewBinding(ActivityMainBinding::inflate)
-    private val inbox by lazy { InboxController(this, binding) }
+    private val saveMarkdownDocument =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("text/markdown")) { uri ->
+            val pending = InboxExportHelper.pendingSave
+            InboxExportHelper.pendingSave = null
+            if (uri != null) {
+                if (pending != null) {
+                    InboxExportHelper.saveAsMarkdown(this, uri, pending.first, pending.second)
+                } else {
+                    try {
+                        DocumentsContract.deleteDocument(contentResolver, uri)
+                    } catch (_: Exception) {
+                        // ignore cleanup error
+                    }
+                    toast(org.fossify.commons.R.string.exporting_failed)
+                }
+            }
+        }
+
+    private val inbox by lazy {
+        InboxController(this, binding) { fileName, folderName, messages ->
+            InboxExportHelper.pendingSave = folderName to messages
+            saveMarkdownDocument.launch(fileName)
+        }
+    }
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {

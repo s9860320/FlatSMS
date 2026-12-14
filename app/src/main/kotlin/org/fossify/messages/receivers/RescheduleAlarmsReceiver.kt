@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.rescheduleAllScheduledMessages
+import org.fossify.messages.helpers.ExportReminderScheduler
 
 /**
  * Reschedules alarms after boot/package updates.
@@ -14,6 +15,7 @@ class RescheduleAlarmsReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         ensureBackgroundThread {
             context.rescheduleAllScheduledMessages()
+            ExportReminderScheduler.schedule(context)
             pendingResult.finish()
         }
     }

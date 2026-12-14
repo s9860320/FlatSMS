@@ -173,5 +173,22 @@
     <string name="copy_value">复制 %s</string>
     <string name="enable_recycle_bin">开启回收站</string>
     <string name="enable_recycle_bin_summary">删除后会先移至回收站，30 天后才会永久删除</string>
+    <string name="export_markdown">导出为 Markdown</string>
+    <string name="export_action_copy">复制到剪贴板</string>
+    <string name="export_action_share">分享 .md 文件</string>
+    <string name="export_action_save">保存 .md 文件</string>
+    <string name="export_too_large_for_clipboard">所选内容过大无法直接复制，请改用「分享」或「保存文件」。</string>
+    <string name="export_reminder">导出提醒</string>
+    <string name="enable_export_reminder">定期导出提醒</string>
+    <string name="export_reminder_frequency">提醒频率</string>
+    <string name="export_reminder_weekly">每周</string>
+    <string name="export_reminder_biweekly">每两周</string>
+    <string name="export_reminder_monthly">每月</string>
+    <string name="export_reminder_title">该定期整理并导出短信了</string>
+    <string name="export_reminder_body_days">距离上次导出已经 %d 天了，是否要整理并导出最新短信？</string>
+    <string name="export_reminder_body_first">要整理并导出短信为 Markdown 吗？</string>
+    <string name="export_reminder_action_open">立即前往</string>
+    <string name="export_reminder_action_later">下次提醒</string>
+    <string name="export_reminder_action_disable">关闭通知</string>
 </resources>
 
