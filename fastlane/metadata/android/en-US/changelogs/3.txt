@@ -1,0 +1,3 @@
+FlatSMS 1.1.1:
+- Fixed upstream Fossify Commons 'fake version' dialog appearing on release builds
+- Added clean demo screenshots for F-Droid / IzzyOnDroid

@@ -44,3 +44,9 @@
 -keepclassmembers,allowobfuscation class ezvcard.parameter.* extends ezvcard.parameter.MediaTypeParameter {
     <init>(java.lang.String, java.lang.String, java.lang.String);
 }
+
+# FlatSMS is an independent GPL-3.0 fork with its own applicationId; strip upstream Fossify Commons'
+# anti-repackaging dialog that triggers whenever packageName does not start with "org.fossify.".
+-assumenosideeffects class org.fossify.commons.extensions.ActivityKt {
+    public static void showModdedAppWarning(org.fossify.commons.activities.BaseSimpleActivity);
+}
