@@ -72,7 +72,7 @@
     </plurals>
     <string name="keyword">關鍵字</string>
     <string name="blocked_keywords">已封鎖的關鍵字</string>
-    <string name="manage_blocked_keywords">管理已封鎖的關鍵字</string>
+    <string name="manage_blocked_keywords">封鎖關鍵字</string>
     <string name="not_blocking_keywords">您並未封鎖任何關鍵字。您可以在此新增關鍵字以封鎖所有包含它們的訊息。</string>
     <string name="add_a_blocked_keyword">新增一個已封鎖的關鍵字</string>
     <string name="lock_screen_visibility">鎖定畫面通知顯示</string>
@@ -133,4 +133,7 @@
     <string name="folder_name">資料夾名稱</string>
     <string name="delete_folder_confirmation">要刪除資料夾「%s」嗎？裡面的簡訊會回到收件匣。</string>
     <string name="copy_value">複製 %s</string>
+    <string name="change_date_and_time_format">時間格式</string>
+    <string name="manage_blocked_numbers">黑名單</string>
+    <string name="move_items_into_recycle_bin">將已刪除項目移至回收桶</string>
 </resources>
