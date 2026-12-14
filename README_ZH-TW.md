@@ -30,6 +30,13 @@
 - 套件 ID 為 `io.github.s9860320.flatsms`，可與 Fossify Messages 同時安裝互不衝突。
 - **已知限制**：資料夾分類綁定本機簡訊 ID，換機或還原簡訊備份後分類不會自動保留；若收件匣含有大量 MMS，初次載入會較慢。
 
+## 從 GitHub Releases 安裝（Android 14+ 必看）
+
+Android 14 以上系統會先限制手動安裝的 APK 成為預設簡訊 App，解除方式只要 3 步：
+1. 開啟手機 **設定 → 應用程式 → FlatSMS**。
+2. 點擊右上角 **⋮ → 允許受限制的設定**（驗證指紋或密碼）。
+3. 回到預設應用程式設定，即可將 **FlatSMS** 設為預設訊息應用程式。
+
 ## 自行編譯
 
 需要 JDK 17 與 Android SDK（compileSdk 36 / minSdk 26）。

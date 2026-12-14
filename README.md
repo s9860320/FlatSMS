@@ -34,6 +34,13 @@ Modern SMS is rarely used for back-and-forth chatting—it is an inbox of one-ti
 - Folder membership is tied to local Telephony Provider IDs and does not survive migrating to a new phone or restoring an SMS backup.
 - Very large MMS-heavy inboxes may load slightly slower because received MMS entries are read individually.
 
+## Installing from GitHub Releases (Android 14+)
+
+Android restricts sideloaded APKs from becoming the default SMS app until allowed:
+1. Open **Settings → Apps → FlatSMS**.
+2. Tap the **⋮** menu (top-right) → **Allow restricted settings**.
+3. Set **FlatSMS** as your default SMS app.
+
 ## Building from Source
 
 Requires JDK 17 and Android SDK (compileSdk 36 / minSdk 26).
