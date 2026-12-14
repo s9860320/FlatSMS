@@ -135,5 +135,6 @@
     <string name="copy_value">複製 %s</string>
     <string name="change_date_and_time_format">時間格式</string>
     <string name="manage_blocked_numbers">黑名單</string>
-    <string name="move_items_into_recycle_bin">將已刪除項目移至回收桶</string>
+    <string name="enable_recycle_bin">開啟回收桶</string>
+    <string name="enable_recycle_bin_summary">刪除後會先移至回收桶，30 天後才會永久刪除</string>
 </resources>

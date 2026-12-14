@@ -351,9 +351,6 @@ class SettingsActivity : SimpleActivity() {
     private fun setupUseRecycleBin() = binding.apply {
         updateRecycleBinButtons()
         settingsUseRecycleBin.isChecked = config.useRecycleBin
-        settingsUseRecycleBin.text = formatWithDeprecatedBadge(
-            labelRes = org.fossify.commons.R.string.move_items_into_recycle_bin
-        )
         settingsUseRecycleBinHolder.setOnClickListener {
             settingsUseRecycleBin.toggle()
             config.useRecycleBin = settingsUseRecycleBin.isChecked

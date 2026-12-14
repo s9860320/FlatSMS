@@ -402,7 +402,16 @@
                     style="@style/SettingsSwitchStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/move_items_into_recycle_bin" />
+                    android:text="@string/enable_recycle_bin" />
+
+                <org.fossify.commons.views.MyTextView
+                    android:id="@+id/settings_use_recycle_bin_summary"
+                    style="@style/SettingsTextValueStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/settings_use_recycle_bin"
+                    android:paddingEnd="@dimen/big_margin"
+                    android:text="@string/enable_recycle_bin_summary" />
 
             </RelativeLayout>
 
