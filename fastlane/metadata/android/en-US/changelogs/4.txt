@@ -1,0 +1,2 @@
+FlatSMS 1.1.2:
+- Show notification Copy button only when a verification code is detected, keeping non-OTP/spam notifications cleaner

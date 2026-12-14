@@ -3,6 +3,7 @@ package org.fossify.messages.helpers
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
@@ -54,9 +55,14 @@ class MessageNotification(
             setTextViewText(R.id.notification_body, summary)
             // set from here, the labels are in the language of the app like those of the actions
             val deleteLabel = context.getString(org.fossify.commons.R.string.delete)
-            setContentDescription(R.id.notification_copy, getCopyLabel())
+            if (code != null) {
+                setViewVisibility(R.id.notification_copy, View.VISIBLE)
+                setContentDescription(R.id.notification_copy, getCopyLabel())
+                setOnClickPendingIntent(R.id.notification_copy, getCopyIntent())
+            } else {
+                setViewVisibility(R.id.notification_copy, View.GONE)
+            }
             setContentDescription(R.id.notification_delete, deleteLabel)
-            setOnClickPendingIntent(R.id.notification_copy, getCopyIntent())
             setOnClickPendingIntent(
                 R.id.notification_delete, getActionIntent(DeleteSmsReceiver::class.java)
             )
@@ -64,11 +70,15 @@ class MessageNotification(
     }
 
     fun getActions(): List<NotificationCompat.Action> {
-        val copyAction = NotificationCompat.Action(
-            org.fossify.commons.R.drawable.ic_copy_vector,
-            getCopyLabel(),
-            getCopyIntent()
-        )
+        val copyAction = if (code != null) {
+            NotificationCompat.Action(
+                org.fossify.commons.R.drawable.ic_copy_vector,
+                getCopyLabel(),
+                getCopyIntent()
+            )
+        } else {
+            null
+        }
 
         val deleteAction = NotificationCompat.Action(
             org.fossify.commons.R.drawable.ic_delete_vector,
@@ -82,12 +92,12 @@ class MessageNotification(
             getActionIntent(MarkAsReadReceiver::class.java, MARK_AS_READ)
         )
 
-        // Android shows three actions at most, so copying a code goes before replying
+        // Only offer Copy when a verification code is detected; otherwise keep actions uncluttered
         val replyAction = getReplyAction()
         val actions = if (code != null) {
             listOfNotNull(copyAction, replyAction, deleteAction, markAsReadAction)
         } else {
-            listOfNotNull(replyAction, copyAction, deleteAction, markAsReadAction)
+            listOfNotNull(replyAction, deleteAction, markAsReadAction)
         }
 
         return actions.take(MAX_ACTIONS)
