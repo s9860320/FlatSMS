@@ -1,82 +1,54 @@
-# Fossify Messages
+# FlatSMS
 
-## About this fork
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Platform: Android](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/s9860320/sms-inbox/releases)
+[![Privacy: Offline](https://img.shields.io/badge/privacy-100%25%20offline-brightgreen)](PRIVACY.md)
 
-A personal fork that treats SMS as an inbox of notifications instead of a set of chats. Senders
-of codes, receipts and bookings often share one number, so grouping by number mixes unrelated
-messages; here every received message stands on its own.
+**Languages:** [English](README.md) · [繁體中文](README_ZH-TW.md) · [简体中文](README_ZH-CN.md) · [日本語](README_JA.md)
 
-- **Inbox view** (the default; switch with *Show conversations* in the main menu). Each received
-  message is a row of its own, newest first. Tapping one opens its conversation at that message,
-  ready for a reply. The conversation view and everything in it work as upstream.
-- **Folders.** A message is either in the inbox or in one folder. The folders are in a drawer,
-  opened with the icon in the top bar or by swiping right over the list. Hold a message and
-  drag it: the drawer slides out and the message moves to the folder it is dropped on. The
-  bottom of the drawer creates a folder, and holding one there renames or deletes it. Deleting
-  a folder returns its messages to the inbox.
-- **Search** is an icon in the top bar instead of a permanent field.
-- **One notification per message**, with up to three actions: copy (just the code, when the
-  message carries one), delete and mark as read. Messages from saved contacts offer reply first.
-  The system shows actions on unfolded notifications only, so a folded one has copy and delete
-  icons of its own, and each message is kept out of the bundle that would hide them.
-- **The recycle bin is on by default**, because delete is now one tap away on every notification.
+**FlatSMS** is a privacy-first, open-source Android SMS client that treats SMS as an **unthreaded inbox** rather than chat threads.
 
-Design notes:
+Modern SMS is rarely used for back-and-forth chatting—it is an inbox of one-time verification codes (OTPs), bank alerts, delivery updates, and booking confirmations. Because banks and services frequently share short codes or sender numbers, traditional threaded SMS apps mix unrelated messages together. FlatSMS fixes that.
 
-- The inbox reads the telephony provider directly; nothing about messages is stored twice.
-- Folder data lives in its own database (`inbox.db`), so upstream schema changes never collide
-  with it. A message is identified by provider id, SMS/MMS and date: the provider reuses ids of
-  deleted messages, and the date keeps a stale entry from attaching itself to a newer message.
-- Folders are filled by hand. There are no sorting rules.
+## Why FlatSMS?
 
-Known limits:
+- **Unthreaded Inbox by Default** — Every received message appears as its own row, newest first. Tapping a message opens its conversation at that exact message when you need context or want to reply. You can still switch to *Show conversations* anytime from the menu.
+- **Manual Folders via Drawer & Drag-and-Drop** — Organize messages like email. Open the folder drawer from the top bar or by swiping right over the list. Long-press to select messages and drag them straight into a folder. Deleting a folder safely returns its messages to the inbox.
+- **1-Tap Copy & Delete on Folded Notifications** — Every message gets its own unbundled notification. Even while folded, it displays direct **Copy** (automatically extracting the OTP code when present) and **Delete** icons—no extra swipe-down required.
+- **Smart Offline OTP Extraction** — Parses 4–8 digit verification codes across English, Traditional/Simplified Chinese, and Japanese formats while ignoring card last-4 digits, phone numbers, dates, years, currency amounts, and URLs.
+- **Recycle Bin On by Default** — Because deleting from a notification is one tap away, deleted messages go to the recycle bin first so accidental taps are always recoverable.
+- **100% Offline & Open Source** — No ads, no analytics, no internet permission in the `foss` build.
 
-- Folder membership does not survive moving to another phone or restoring a backup, since
-  message ids change.
-- Received MMS are read one at a time, so an inbox with very many of them loads slowly.
-- The app still carries the Fossify name and application id. Both must change before this is
-  handed to anyone else.
+## Architecture Notes
 
-<img alt="Logo" src="graphics/icon.webp" width="120" />
+- Reads directly from Android's Telephony Provider—messages are never duplicated.
+- Folder assignments are stored in a dedicated `inbox.db` (keyed by provider ID, SMS/MMS flag, and timestamp) to stay cleanly decoupled from upstream database migrations.
+- Package ID: `io.github.s9860320.flatsms` (can be installed alongside Fossify Messages without conflict).
 
-<a href='https://play.google.com/store/apps/details?id=org.fossify.messages'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.messages/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.messages"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>
+## Known Limitations
 
-Fossify Messages is your trusted messaging companion, designed to enhance your messaging experience in various ways.
+- Folder membership is tied to local Telephony Provider IDs and does not survive migrating to a new phone or restoring an SMS backup.
+- Very large MMS-heavy inboxes may load slightly slower because received MMS entries are read individually.
 
-**📱 STAY CONNECTED WITH EASE:**  
-With Fossify Messages, you can effortlessly send SMS and MMS messages to stay connected with your loved ones. Enjoy SMS/MMS based group messaging and express yourself with photos, emojis, and quick greetings.
+## Building from Source
 
-**🚫 BLOCK UNWANTED MESSAGES:**  
-Take control of your messaging experience with a robust blocking feature, easily preventing unwanted messages, even from unknown contacts. You can also export and import blocked numbers for hassle-free backup. Additionally, customize your experience by preventing messages with specific words or phrases from reaching your inbox.
+Requires JDK 17 and Android SDK (compileSdk 36 / minSdk 26).
 
-**🔒 EFFORTLESS SMS BACKUP:**  
-Say goodbye to worries about losing important messages. Fossify Messages offers convenient SMS backup functionality by allowing you to export and import your messages. This feature ensures that you can easily switch devices without losing your valuable conversations.
+```bash
+# Run unit tests
+./gradlew testFossDebugUnitTest
 
-**🚀 LIGHTNING-FAST AND LIGHTWEIGHT:**  
-Despite its powerful features, Fossify Messages boasts a remarkably small app size, making it quick and easy to download and install. Experience speed and efficiency while enjoying the peace of mind that comes with SMS backup.
+# Build debug APK
+./gradlew assembleFossDebug
 
-**🔐 ENHANCED PRIVACY:**  
-Customize what appears on your lock screen for added privacy. Choose to display only the sender, message content, or nothing at all. Your messages are in your control.
+# Build release APK (set keystore.properties or SIGNING_* env vars for signing)
+./gradlew assembleFossRelease
+```
 
-**🔍 EFFICIENT MESSAGE SEARCH:**  
-Say goodbye to endless scrolling through conversations. Fossify Messages simplifies message retrieval with a quick and efficient search feature. Find what you need, when you need it.
+## Privacy
 
-**🌈 MODERN DESIGN & USER-FRIENDLY INTERFACE:**  
-Enjoy a clean, modern design with a user-friendly interface. The app features a material design and a dark theme option, providing a visually appealing and comfortable user experience.
+FlatSMS processes everything locally on your device and does not collect or transmit any personal data. See [PRIVACY.md](PRIVACY.md) for details.
 
-**🌐 OPEN-SOURCE TRANSPARENCY:**  
-Your privacy is a top priority. Fossify Messages operates without requiring an internet connection, guaranteeing message security and stability. Our app is completely free of ads and does not request unnecessary permissions. Moreover, it is fully open-source, providing you with peace of mind, as you have access to the source code for security and privacy audits.
+## License & Attribution
 
-Make the switch to Fossify Messages and experience messaging the way it should be – private, efficient, and user-friendly. Download now and join our community committed to safeguarding your messaging experience.
-
-➡️ Explore more Fossify apps: https://www.fossify.org<br>
-➡️ Open-Source Code: https://www.github.com/FossifyOrg<br>
-➡️ Join the community on Reddit: https://www.reddit.com/r/Fossify<br>
-➡️ Connect on Telegram: https://t.me/Fossify
-
-<div align="center">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_en-US.png" width="30%">
-<img alt="App image" src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_en-US.png" width="30%">
-</div>
-
+FlatSMS is a fork of [Fossify Messages](https://github.com/FossifyOrg/Messages) by FossifyOrg, licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.

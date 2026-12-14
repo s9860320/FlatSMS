@@ -21,8 +21,8 @@ abstract class SendStatusReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val SMS_SENT_ACTION = "org.fossify.org.fossify.messages.receiver.SMS_SENT"
-        const val SMS_DELIVERED_ACTION = "org.fossify.org.fossify.messages.receiver.SMS_DELIVERED"
+        const val SMS_SENT_ACTION = "io.github.s9860320.flatsms.receiver.SMS_SENT"
+        const val SMS_DELIVERED_ACTION = "io.github.s9860320.flatsms.receiver.SMS_DELIVERED"
 
         // Platform callback extras documented by SmsManager.sendTextMessage.
         const val EXTRA_ERROR_CODE = "errorCode"

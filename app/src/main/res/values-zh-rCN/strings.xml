@@ -163,4 +163,12 @@
     <string name="mms_error_carrier_disabled">未发送消息：运营商不允许彩信</string>
     <string name="mms_sending_error_details">%1$s (M%2$d)</string>
     <string name="mms_sending_error_http_details">%1$s (M%2$d/%3$d)</string>
+    <string name="inbox">æ”¶ä»¶ç®±</string>
+    <string name="folders">æ–‡ä»¶å¤¹</string>
+    <string name="show_inbox">é€æ¡æ˜¾ç¤ºçŸ­ä¿¡</string>
+    <string name="show_conversations">æ˜¾ç¤ºå¯¹è¯</string>
+    <string name="move_to_folder">ç§»åˆ°æ–‡ä»¶å¤¹</string>
+    <string name="folder_name">æ–‡ä»¶å¤¹åç§°</string>
+    <string name="delete_folder_confirmation">è¦åˆ é™¤æ–‡ä»¶å¤¹ã€Œ%sã€å—ï¼Ÿé‡Œé¢çš„çŸ­ä¿¡ä¼šå›žåˆ°æ”¶ä»¶ç®±ã€‚</string>
+    <string name="copy_value">å¤åˆ¶ %s</string>
 </resources>

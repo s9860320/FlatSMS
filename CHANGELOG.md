@@ -1,4 +1,16 @@
 # Changelog
+
+## [1.0.0] - 2026-12-14 (FlatSMS)
+
+### Added
+- Rebranded as **FlatSMS** (`io.github.s9860320.flatsms`), forked from Fossify Messages v1.10.3.
+- Unthreaded inbox view by default, with folder drawer and drag-and-drop organization (`inbox.db`).
+- Per-message unbundled notifications with direct 1-tap Copy (OTP) and Delete icons on folded notifications.
+- Improved offline OTP extraction across EN / ZH-TW / ZH-CN / JA with URL, card last-4-digit, phone, year, and currency exclusions.
+- Multilingual documentation (EN, ZH-TW, ZH-CN, JA), offline privacy policy (`PRIVACY.md`), and GitHub Actions CI/Release workflows.
+
+---
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

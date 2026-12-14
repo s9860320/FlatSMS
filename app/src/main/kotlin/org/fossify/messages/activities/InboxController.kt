@@ -180,7 +180,7 @@ class InboxController(
                 setNavigationOnClickListener { binding.mainDrawer.openDrawer(GravityCompat.START) }
             } else {
                 navigationIcon = null
-                title = activity.getString(R.string.app_launcher_name)
+                title = activity.getString(R.string.app_name)
             }
         }
     }
