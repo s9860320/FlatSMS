@@ -26,7 +26,7 @@ All message parsing (including one-time verification code detection) and folder 
 ## Contact
 
 If you have any questions about this privacy policy, please open an issue at:
-https://github.com/s9860320/sms-inbox/issues
+https://github.com/s9860320/FlatSMS/issues
 
 ---
 

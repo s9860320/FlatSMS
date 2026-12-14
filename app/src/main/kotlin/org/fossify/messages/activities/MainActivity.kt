@@ -678,8 +678,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun launchAbout() {
-        val repoUrl = "https://github.com/s9860320/sms-inbox"
-        val privacyUrl = "https://github.com/s9860320/sms-inbox/blob/main/PRIVACY.md"
+        val repoUrl = "https://github.com/s9860320/FlatSMS"
+        val privacyUrl = "https://github.com/s9860320/FlatSMS/blob/main/PRIVACY.md"
         val message = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}\n\n" +
             "Flat, unthreaded SMS inbox with folders and 1-tap OTP copy.\n\n" +
             "Forked from Fossify Messages (GPL-3.0). 100% offline."
