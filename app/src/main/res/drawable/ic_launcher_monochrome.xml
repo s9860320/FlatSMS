@@ -1,3 +1,29 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
-    <path android:fillColor="#ffffff" android:pathData="M198.4 320.29l-22.08 22.08q-4.56 4.56-10.44 2.04-5.88-2.52-5.88-9V185.89q0-7.92 5.64-13.56 5.64-5.64 13.56-5.64h153.6q7.92 0 13.56 5.64 5.64 5.64 5.64 13.56v115.2q0 7.92-5.64 13.56-5.64 5.64-13.56 5.64zm9.6-38.4h57.6q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76H208q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76z" android:strokeWidth="0.24"/>
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Back stacked card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M188,144 L324,144 Q336,144 336,156 L336,172 L176,172 L176,156 Q176,144 188,144 Z" />
+
+    <!-- Middle stacked card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.7"
+        android:pathData="M172,174 L340,174 Q352,174 352,186 L352,200 L160,200 L160,186 Q160,174 172,174 Z" />
+
+    <!-- Front card with cutout lines -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M156,202 L356,202 Q368,202 368,214 L368,294 L306,294 L290,314 L222,314 L206,294 L144,294 L144,214 Q144,202 156,202 Z" />
+
+    <!-- Front inbox tray -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M132,302 L204,302 L220,322 L292,322 L308,302 L380,302 Q388,302 388,310 L388,354 Q388,368 374,368 L138,368 Q124,368 124,354 L124,310 Q124,302 132,302 Z" />
 </vector>

@@ -1,4 +1,24 @@
-<svg height="24" viewBox="0 -960 960 960" width="24" xmlns="http://www.w3.org/2000/svg">
-    <path
-        d="m240-240-92 92q-19 19-43.5 8.5T80-177v-623q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240Zm40-160h240q17 0 28.5-11.5T560-440q0-17-11.5-28.5T520-480H280q-17 0-28.5 11.5T240-440q0 17 11.5 28.5T280-400Zm0-120h400q17 0 28.5-11.5T720-560q0-17-11.5-28.5T680-600H280q-17 0-28.5 11.5T240-560q0 17 11.5 28.5T280-520Zm0-120h400q17 0 28.5-11.5T720-680q0-17-11.5-28.5T680-720H280q-17 0-28.5 11.5T240-680q0 17 11.5 28.5T280-640Z" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Back stacked card -->
+  <path fill="#FFFFFF" fill-opacity="0.4" d="M168,116 H344 A16,16 0 0 1 360,132 V156 H152 V132 A16,16 0 0 1 168,116 Z"/>
+  <!-- Middle stacked card -->
+  <path fill="#FFFFFF" fill-opacity="0.65" d="M148,150 H364 A16,16 0 0 1 380,166 V190 H132 V166 A16,16 0 0 1 148,150 Z"/>
+  <!-- Front card -->
+  <path fill="#FFFFFF" d="M128,184 H384 A16,16 0 0 1 400,200 V320 H112 V200 A16,16 0 0 1 128,184 Z"/>
+  <!-- Message bars -->
+  <rect x="148" y="230" width="144" height="16" rx="8" fill="#5EEAD4"/>
+  <rect x="148" y="264" width="100" height="16" rx="8" fill="#99F6E4"/>
+  <!-- Verification badge -->
+  <circle cx="356" cy="236" r="20" fill="#2DD4BF"/>
+  <path fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M346,236 L353,243 L367,229"/>
+  <!-- Inbox tray -->
+  <path fill="#0B5F58" fill-opacity="0.18" d="M112,300 H196 L216,324 H296 L316,300 H400 V308 H318 L298,332 H214 L194,308 H112 Z"/>
+  <path fill="#FFFFFF" fill-opacity="0.9" d="M98,306 H194 L214,330 H298 L318,306 H414 A10,10 0 0 1 424,316 V374 A20,20 0 0 1 404,394 H108 A20,20 0 0 1 88,374 V316 A10,10 0 0 1 98,306 Z"/>
 </svg>

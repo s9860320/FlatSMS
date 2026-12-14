@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="FlatSMS Logo" src="graphics/icon.svg" width="96" />
+</p>
+
 # FlatSMS
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
@@ -26,3 +30,5 @@
 ## ライセンスと謝辞
 
 FlatSMS は FossifyOrg による [Fossify Messages](https://github.com/FossifyOrg/Messages) のフォークであり、**GNU General Public License v3.0 (GPL-3.0)** のもとで公開されています。詳細は [LICENSE](LICENSE) をご覧ください。
+
+[Fossify Messages](https://github.com/FossifyOrg/Messages) v1.10.3 をベースに 2026-12-14 より改変しています。変更履歴は [CHANGELOG.md](CHANGELOG.md) をご覧ください。

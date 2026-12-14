@@ -1,1 +1,1 @@
-Open-source and Ad-free SMS/MMS messaging app
+Flat, unthreaded SMS inbox with folders and 1-tap OTP copy.

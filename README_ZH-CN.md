@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="FlatSMS Logo" src="graphics/icon.svg" width="96" />
+</p>
+
 # FlatSMS
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
@@ -26,3 +30,5 @@ FlatSMS 所有解析与存储均在本地离线完成，不收集也不上传任
 ## 开源许可与致谢
 
 FlatSMS 基于 FossifyOrg 的 [Fossify Messages](https://github.com/FossifyOrg/Messages) 开发，遵循 **GNU General Public License v3.0 (GPL-3.0)** 协议，详见 [LICENSE](LICENSE)。
+
+基于 [Fossify Messages](https://github.com/FossifyOrg/Messages) v1.10.3 修改（始于 2026-12-14），详细变更日期与内容见 [CHANGELOG.md](CHANGELOG.md)。

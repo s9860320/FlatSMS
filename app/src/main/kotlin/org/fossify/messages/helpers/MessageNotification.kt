@@ -40,7 +40,7 @@ class MessageNotification(
             context,
             id,
             intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
@@ -94,7 +94,8 @@ class MessageNotification(
     }
 
     private fun getCopyLabel(): String {
-        return if (code != null) {
+        val showsMessage = context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE
+        return if (code != null && showsMessage) {
             context.getString(R.string.copy_value, code)
         } else {
             context.getString(org.fossify.commons.R.string.copy)

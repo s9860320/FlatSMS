@@ -111,12 +111,13 @@
     <string name="restore_whole_conversation_confirmation">この会話の全てのメッセージを復元してよろしいですか？</string>
     <string name="couldnt_download_mms">MMSをダウンロードできませんでした</string>
     <string name="keep_conversations_archived">会話をアーカイブに保存する</string>
-    <string name="inbox">å—ä¿¡ãƒˆãƒ¬ã‚¤</string>
-    <string name="folders">ãƒ•ã‚©ãƒ«ãƒ€</string>
-    <string name="show_inbox">ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å€‹åˆ¥ã«è¡¨ç¤º</string>
-    <string name="show_conversations">ã‚¹ãƒ¬ãƒƒãƒ‰ã‚’è¡¨ç¤º</string>
-    <string name="move_to_folder">ãƒ•ã‚©ãƒ«ãƒ€ã¸ç§»å‹•</string>
-    <string name="folder_name">ãƒ•ã‚©ãƒ«ãƒ€å</string>
-    <string name="delete_folder_confirmation">ãƒ•ã‚©ãƒ«ãƒ€ã€Œ%sã€ã‚’å‰Šé™¤ã—ã¾ã™ã‹ï¼Ÿä¸­ã®ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã¯å—ä¿¡ãƒˆãƒ¬ã‚¤ã«æˆ»ã‚Šã¾ã™ã€‚</string>
-    <string name="copy_value">%s ã‚’ã‚³ãƒ”ãƒ¼</string>
+    <string name="inbox">受信トレイ</string>
+    <string name="folders">フォルダ</string>
+    <string name="show_inbox">メッセージを個別に表示</string>
+    <string name="show_conversations">スレッドを表示</string>
+    <string name="move_to_folder">フォルダへ移動</string>
+    <string name="folder_name">フォルダ名</string>
+    <string name="delete_folder_confirmation">フォルダ「%s」を削除しますか？中のメッセージは受信トレイに戻ります。</string>
+    <string name="copy_value">%s をコピー</string>
 </resources>
+

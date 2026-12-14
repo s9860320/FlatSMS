@@ -29,6 +29,8 @@ import org.fossify.commons.extensions.convertToBitmap
 import org.fossify.commons.extensions.fadeIn
 import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getAlertDialogBuilder
+import org.fossify.commons.extensions.launchViewIntent
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
@@ -676,49 +678,21 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun launchAbout() {
-        val licenses = LICENSE_EVENT_BUS or LICENSE_SMS_MMS or LICENSE_INDICATOR_FAST_SCROLL
+        val repoUrl = "https://github.com/s9860320/sms-inbox"
+        val privacyUrl = "https://github.com/s9860320/sms-inbox/blob/main/PRIVACY.md"
+        val message = "${getString(R.string.app_name)} v${BuildConfig.VERSION_NAME}\n\n" +
+            "Flat, unthreaded SMS inbox with folders and 1-tap OTP copy.\n\n" +
+            "Forked from Fossify Messages (GPL-3.0). 100% offline."
 
-        val faqItems = arrayListOf(
-            FAQItem(
-                title = R.string.faq_2_title,
-                text = R.string.faq_2_text
-            ),
-            FAQItem(
-                title = R.string.faq_3_title,
-                text = R.string.faq_3_text
-            ),
-            FAQItem(
-                title = R.string.faq_4_title,
-                text = R.string.faq_4_text
-            ),
-            FAQItem(
-                title = org.fossify.commons.R.string.faq_9_title_commons,
-                text = org.fossify.commons.R.string.faq_9_text_commons
-            )
-        )
-
-        if (resources.getBoolean(org.fossify.commons.R.bool.is_google_play_build)) {
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_2_title_commons,
-                    text = org.fossify.commons.R.string.faq_2_text_commons
-                )
-            )
-            faqItems.add(
-                FAQItem(
-                    title = org.fossify.commons.R.string.faq_6_title_commons,
-                    text = org.fossify.commons.R.string.faq_6_text_commons
-                )
-            )
-        }
-
-        startAboutActivity(
-            appNameId = R.string.app_name,
-            licenseMask = licenses,
-            versionName = BuildConfig.VERSION_NAME,
-            faqItems = faqItems,
-            showFAQBeforeMail = true
-        )
+        getAlertDialogBuilder()
+            .setTitle(R.string.app_name)
+            .setMessage(message)
+            .setPositiveButton(org.fossify.commons.R.string.ok, null)
+            .setNeutralButton("GitHub") { _, _ -> launchViewIntent(repoUrl) }
+            .setNegativeButton(org.fossify.commons.R.string.privacy_policy) { _, _ ->
+                launchViewIntent(privacyUrl)
+            }
+            .show()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

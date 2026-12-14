@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="FlatSMS Logo" src="graphics/icon.svg" width="96" />
+</p>
+
 # FlatSMS
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
@@ -52,3 +56,5 @@ FlatSMS processes everything locally on your device and does not collect or tran
 ## License & Attribution
 
 FlatSMS is a fork of [Fossify Messages](https://github.com/FossifyOrg/Messages) by FossifyOrg, licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+
+Modified from [Fossify Messages](https://github.com/FossifyOrg/Messages) v1.10.3 starting 2026-12-14; see [CHANGELOG.md](CHANGELOG.md) for dates and changes.

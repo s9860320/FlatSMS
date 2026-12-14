@@ -1,3 +1,52 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
-    <path android:fillColor="#ffffff" android:pathData="M198.4 320.29l-22.08 22.08q-4.56 4.56-10.44 2.04-5.88-2.52-5.88-9V185.89q0-7.92 5.64-13.56 5.64-5.64 13.56-5.64h153.6q7.92 0 13.56 5.64 5.64 5.64 5.64 13.56v115.2q0 7.92-5.64 13.56-5.64 5.64-13.56 5.64zm9.6-38.4h57.6q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76H208q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76z" android:strokeWidth="0.24"/>
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Back stacked card -->
+    <path
+        android:fillColor="#66FFFFFF"
+        android:pathData="M188,144 L324,144 Q336,144 336,156 L336,176 L176,176 L176,156 Q176,144 188,144 Z" />
+
+    <!-- Middle stacked card -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M172,172 L340,172 Q352,172 352,184 L352,204 L160,204 L160,184 Q160,172 172,172 Z" />
+
+    <!-- Front main message card -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M156,200 L356,200 Q368,200 368,212 L368,314 L144,314 L144,212 Q144,200 156,200 Z" />
+
+    <!-- Message text bars on front card -->
+    <path
+        android:fillColor="#5EEAD4"
+        android:pathData="M172,238 L292,238 Q299,238 299,245 Q299,252 292,252 L172,252 Q165,252 165,245 Q165,238 172,238 Z" />
+    <path
+        android:fillColor="#99F6E4"
+        android:pathData="M172,268 L254,268 Q261,268 261,275 Q261,282 254,282 L172,282 Q165,282 165,275 Q165,268 172,268 Z" />
+
+    <!-- Verification check badge on top-right of front card -->
+    <path
+        android:fillColor="#2DD4BF"
+        android:pathData="M336,220 A16,16 0 1,1 335.99,220 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M328,236 L334,242 L345,230" />
+
+    <!-- Front inbox tray with center notch -->
+    <path
+        android:fillColor="#E6FFFFFF"
+        android:pathData="M132,300 L204,300 L220,320 L292,320 L308,300 L380,300 Q388,300 388,308 L388,354 Q388,368 374,368 L138,368 Q124,368 124,354 L124,308 Q124,300 132,300 Z" />
+
+    <!-- Subtle inner shadow line separating card and tray -->
+    <path
+        android:fillColor="#260F766E"
+        android:pathData="M144,296 L206,296 L222,316 L290,316 L306,296 L368,296 L368,302 L308,302 L292,322 L220,322 L204,302 L144,302 Z" />
 </vector>

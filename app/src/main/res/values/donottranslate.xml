@@ -1,5 +1,4 @@
 <resources>
-    <string name="package_name">io.github.s9860320.flatsms</string>
     <string name="app_name">FlatSMS</string>
 
     <string name="mms_file_size_limit_100kb">100KB</string>

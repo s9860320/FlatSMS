@@ -1,1 +1,4 @@
-* Initial release
+Initial FlatSMS 1.0.0 release (forked from Fossify Messages v1.10.3):
+- Unthreaded inbox view with folder drawer and drag-and-drop
+- Per-message folded notifications with 1-tap OTP copy and delete
+- Hardened offline OTP extraction across EN/ZH-TW/ZH-CN/JA/KO
