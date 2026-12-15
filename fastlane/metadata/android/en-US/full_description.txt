@@ -1,9 +1,11 @@
-FlatSMS treats SMS as an unthreaded inbox rather than chat threads.
+FlatSMS treats SMS as an unthreaded inbox rather than chat threads — built for verification codes, bank alerts, delivery updates, and bookings.
 
 - Unthreaded inbox view by default (switch back to conversations anytime)
-- Manual folder drawer with drag-and-drop organization
-- 1-tap OTP copy and delete right on folded notifications
-- Recycle bin enabled by default
-- 100% offline, open source (GPL-3.0), no ads or tracking
+- 1-tap notification "Classify" opens a Material 3 bottom sheet to file SMS into folders without leaving your current app
+- 1-tap OTP copy and delete right on notifications (with bare OTP digits shown cleanly)
+- Optional per-folder handoff to your chosen app or AI assistant via standard Android share — no background transmission
+- 5-second undo countdown pill and prompt-injection notice when sharing sensitive SMS (OTPs or login links)
+- Selective Markdown export and recycle bin enabled by default
+- 100% offline, open source (GPL-3.0), no ads, no analytics, no tracking
 
 Forked from Fossify Messages.

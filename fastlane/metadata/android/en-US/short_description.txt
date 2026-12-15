@@ -1,1 +1,1 @@
-Flat, unthreaded SMS inbox with folders and 1-tap OTP copy.
+Flat, unthreaded SMS inbox with 1-tap OTP copy, folders, and offline privacy.
