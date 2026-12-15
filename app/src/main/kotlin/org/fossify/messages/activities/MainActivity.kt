@@ -109,12 +109,13 @@ class MainActivity : SimpleActivity() {
             }
         }
 
-    private val inbox by lazy {
+    private val inboxDelegate = lazy {
         InboxController(this, binding) { fileName, folderName, messages ->
             InboxExportHelper.pendingSave = folderName to messages
             saveMarkdownDocument.launch(fileName)
         }
     }
+    private val inbox by inboxDelegate
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -175,6 +176,13 @@ class MainActivity : SimpleActivity() {
     override fun onPause() {
         super.onPause()
         storeStateVariables()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (inboxDelegate.isInitialized()) {
+            inbox.cancelPendingHandoff()
+        }
     }
 
     override fun onDestroy() {

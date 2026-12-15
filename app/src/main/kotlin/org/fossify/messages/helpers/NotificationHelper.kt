@@ -34,13 +34,17 @@ class NotificationHelper(private val context: Context) {
     fun showMessageNotification(
         messageId: Long,
         isMms: Boolean,
+        date: Int,
         address: String,
         body: String,
         threadId: Long,
         bitmap: Bitmap?,
         sender: String,
     ) {
-        val message = MessageNotification(context, messageId, isMms, threadId, address, body, sender)
+        val message = MessageNotification(
+            context,
+            NotificationPayload(messageId, isMms, date, threadId, address, body, sender)
+        )
         val hasCustomNotifications =
             context.config.customNotifications.contains(threadId.toString())
         val notificationChannelId =

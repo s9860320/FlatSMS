@@ -68,3 +68,39 @@ fun extractVerificationCode(body: String): String? {
 
     return best.value.replace("-", "")
 }
+
+private val SENSITIVE_URL_PATH = Regex(
+    "(?:login|signin|sign-in|log-in|auth|verify|reset|password|passwd|recover|magic|oauth|otp|token)",
+    RegexOption.IGNORE_CASE
+)
+
+private val SENSITIVE_LINK_CONTEXT = Regex(
+    "登入|登录|密碼|密码|重設|重置|驗證|验证|" +
+        "password|sign[-\\s]?in|log[-\\s]?in|magic\\s+link|verify\\s+your",
+    RegexOption.IGNORE_CASE
+)
+
+private fun urlPathAndQuery(url: String): String {
+    val withoutScheme = url.substringAfter("://", url)
+    val slashIdx = withoutScheme.indexOf('/')
+    val queryIdx = withoutScheme.indexOf('?')
+    val startIdx = when {
+        slashIdx >= 0 && queryIdx >= 0 -> minOf(slashIdx, queryIdx)
+        slashIdx >= 0 -> slashIdx
+        queryIdx >= 0 -> queryIdx
+        else -> return ""
+    }
+    return withoutScheme.substring(startIdx)
+}
+
+/**
+ * Returns true when a message contains a verification code or a login/password-reset URL.
+ * Used to show a 5-second undo prompt before handing off to an external app — never hard-blocks.
+ */
+fun containsSensitiveNotice(body: String): Boolean {
+    if (extractVerificationCode(body) != null) return true
+    val urls = URL_PATTERN.findAll(body).map { it.value }.toList()
+    if (urls.isEmpty()) return false
+    return urls.any { SENSITIVE_URL_PATH.containsMatchIn(urlPathAndQuery(it)) } ||
+        SENSITIVE_LINK_CONTEXT.containsMatchIn(body)
+}

@@ -20,6 +20,7 @@ import org.fossify.messages.R
 import org.fossify.messages.adapters.InboxAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
 import org.fossify.messages.databinding.ItemFolderBinding
+import org.fossify.messages.dialogs.FolderAgentsDialog
 import org.fossify.messages.dialogs.FolderNameDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.foldersDB
@@ -28,6 +29,7 @@ import org.fossify.messages.helpers.DrawerSwipeListener
 import org.fossify.messages.helpers.FolderDropListener
 import org.fossify.messages.helpers.InboxExportHelper
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SensitiveHandoffCountdown
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Folder
@@ -45,10 +47,12 @@ class InboxController(
     private var folders = listOf<Folder>()
     private var messagesByFolder = mapOf<Long, List<Message>>()
     private var currentFolderId = Folder.INBOX_ID
+    private val handoffCountdown = SensitiveHandoffCountdown()
 
     private val adapter = InboxAdapter(
         activity = activity,
         recyclerView = binding.inboxList,
+        handoffCountdown = handoffCountdown,
         onExportMessages = { askExportMarkdown(it) },
         itemClick = { openConversation(it) }
     ).also { binding.inboxList.adapter = it }
@@ -57,7 +61,11 @@ class InboxController(
         binding.inboxNewFolder.root.apply {
             tag = Folder.NEW_ID
             text = activity.getString(org.fossify.commons.R.string.create_new_folder)
-            setOnClickListener { createFolder() }
+            setOnClickListener {
+                FolderNameDialog(activity) { name ->
+                    updateFolders { activity.foldersDB.insertFolder(Folder(name = name)) }
+                }
+            }
         }
 
         binding.inboxList.addOnItemTouchListener(DrawerSwipeListener(binding.mainDrawer))
@@ -93,6 +101,10 @@ class InboxController(
         val wasOpen = binding.mainDrawer.isDrawerOpen(GravityCompat.START)
         binding.mainDrawer.closeDrawer(GravityCompat.START)
         return wasOpen
+    }
+
+    fun cancelPendingHandoff() {
+        handoffCountdown.cancelOnLeave()
     }
 
     fun load() {
@@ -149,10 +161,10 @@ class InboxController(
                 text = label
                 isSelected = isCurrent
                 setIcon(
-                    drawableId = if (isInbox) {
-                        R.drawable.ic_inbox_vector
-                    } else {
-                        org.fossify.commons.R.drawable.ic_folder_vector
+                    drawableId = when {
+                        isInbox -> R.drawable.ic_inbox_vector
+                        folder.hasTargetAgents -> org.fossify.commons.R.drawable.ic_share_vector
+                        else -> org.fossify.commons.R.drawable.ic_folder_vector
                     },
                     color = if (isCurrent) primaryColor else textColor
                 )
@@ -210,27 +222,29 @@ class InboxController(
         }
     }
 
-    private fun createFolder() {
-        FolderNameDialog(activity) { name ->
-            updateFolders { activity.foldersDB.insertFolder(Folder(name = name)) }
-        }
-    }
-
     private fun showFolderOptions(folder: Folder) {
         val items = arrayListOf(
+            RadioItem(FOLDER_TARGET_AGENTS, activity.getString(R.string.folder_target_agents)),
             RadioItem(FOLDER_RENAME, activity.getString(org.fossify.commons.R.string.rename)),
             RadioItem(FOLDER_DELETE, activity.getString(org.fossify.commons.R.string.delete)),
         )
 
         RadioGroupDialog(activity, items) { option ->
-            if (option == FOLDER_RENAME) {
-                FolderNameDialog(activity, folder.name) { name ->
+            when (option) {
+                FOLDER_TARGET_AGENTS -> FolderAgentsDialog(activity, folder) { selected ->
+                    val encoded = Folder.encodeTargetAgents(selected)
+                    updateFolders { activity.foldersDB.updateTargetAgents(folder.id, encoded) }
+                }
+
+                FOLDER_RENAME -> FolderNameDialog(activity, folder.name) { name ->
                     updateFolders { activity.foldersDB.renameFolder(folder.id, name) }
                 }
-            } else {
-                val question = activity.getString(R.string.delete_folder_confirmation, folder.name)
-                ConfirmationDialog(activity, question) {
-                    updateFolders { activity.foldersDB.deleteFolder(folder.id) }
+
+                FOLDER_DELETE -> {
+                    val question = activity.getString(R.string.delete_folder_confirmation, folder.name)
+                    ConfirmationDialog(activity, question) {
+                        updateFolders { activity.foldersDB.deleteFolder(folder.id) }
+                    }
                 }
             }
         }
@@ -248,15 +262,12 @@ class InboxController(
     companion object {
         private const val FOLDER_RENAME = 1
         private const val FOLDER_DELETE = 2
-    }
-
-    private fun currentFolderName(): String {
-        return folders.firstOrNull { it.id == currentFolderId }?.name
-            ?: activity.getString(R.string.inbox)
+        private const val FOLDER_TARGET_AGENTS = 3
     }
 
     private fun askExportMarkdown(messages: List<Message>) {
-        val folderName = currentFolderName()
+        val folderName = folders.firstOrNull { it.id == currentFolderId }?.name
+            ?: activity.getString(R.string.inbox)
         val items = arrayListOf(
             RadioItem(0, activity.getString(R.string.export_action_copy)),
             RadioItem(1, activity.getString(R.string.export_action_share)),

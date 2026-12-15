@@ -36,16 +36,18 @@ import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.notificationHelper
 import org.fossify.messages.extensions.updateLastConversationMessage
+import org.fossify.messages.helpers.AgentHandoffHelper
 import org.fossify.messages.helpers.DraggedMessages
+import org.fossify.messages.helpers.SensitiveHandoffCountdown
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.models.Folder
 import org.fossify.messages.models.Message
-import org.fossify.messages.models.MessageFolder
 
 /** Received messages one by one, instead of grouped by whoever sent them. */
 class InboxAdapter(
     activity: SimpleActivity,
     recyclerView: MyRecyclerView,
+    private val handoffCountdown: SensitiveHandoffCountdown,
     private val onExportMessages: (List<Message>) -> Unit = {},
     itemClick: (Message) -> Unit,
 ) : MyRecyclerViewListAdapter<Message>(
@@ -192,14 +194,28 @@ class InboxAdapter(
         if (folderId == Folder.NEW_ID) {
             FolderNameDialog(activity) { name ->
                 ensureBackgroundThread {
-                    storeFolder(messages, activity.foldersDB.insertFolder(Folder(name = name)))
+                    val createdId = activity.foldersDB.insertFolder(Folder(name = name))
+                    activity.runOnUiThread {
+                        executeMove(messages, createdId)
+                    }
                 }
             }
         } else {
-            ensureBackgroundThread {
-                storeFolder(messages, folderId)
-            }
+            executeMove(messages, folderId)
         }
+    }
+
+    private fun executeMove(messages: List<Message>, folderId: Long) {
+        AgentHandoffHelper.moveAndHandoff(
+            activity = activity,
+            messages = messages,
+            folderId = folderId,
+            countdown = handoffCountdown,
+            onMoved = {
+                refreshConversations()
+                finishActMode()
+            }
+        )
     }
 
     private fun askMoveToFolder(messages: List<Message>) {
@@ -216,16 +232,6 @@ class InboxAdapter(
                 }
             }
         }
-    }
-
-    private fun storeFolder(messages: List<Message>, folderId: Long) {
-        if (folderId == Folder.INBOX_ID) {
-            messages.forEach { activity.foldersDB.removeMessageFolder(it.id, it.isMMS) }
-        } else {
-            activity.foldersDB.insertMessageFolders(messages.map { MessageFolder(it, folderId) })
-        }
-
-        refreshAndFinishActMode()
     }
 
     private fun refreshAndFinishActMode() {

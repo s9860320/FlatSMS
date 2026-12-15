@@ -85,6 +85,7 @@ class MmsReceiver : MmsReceivedReceiver() {
         context.showReceivedMessageNotification(
             messageId = mms.id,
             isMms = true,
+            date = mms.date,
             address = address,
             senderName = senderName,
             body = mms.body,

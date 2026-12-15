@@ -1104,6 +1104,7 @@ fun Context.getThreadId(addresses: Set<String>): Long {
 fun Context.showReceivedMessageNotification(
     messageId: Long,
     isMms: Boolean,
+    date: Int,
     address: String,
     senderName: String,
     body: String,
@@ -1114,6 +1115,7 @@ fun Context.showReceivedMessageNotification(
         notificationHelper.showMessageNotification(
             messageId = messageId,
             isMms = isMms,
+            date = date,
             address = address,
             body = body,
             threadId = threadId,

@@ -12,6 +12,7 @@ import org.fossify.messages.databinding.DialogFolderNameBinding
 class FolderNameDialog(
     private val activity: Activity,
     private val currentName: String = "",
+    private val onCancel: () -> Unit = {},
     private val callback: (name: String) -> Unit,
 ) {
     init {
@@ -27,7 +28,8 @@ class FolderNameDialog(
 
         activity.getAlertDialogBuilder()
             .setPositiveButton(org.fossify.commons.R.string.ok, null)
-            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
+            .setNegativeButton(org.fossify.commons.R.string.cancel) { _, _ -> onCancel() }
+            .setOnCancelListener { onCancel() }
             .apply {
                 activity.setupDialogStuff(binding.root, this, titleId) { alertDialog ->
                     alertDialog.showKeyboard(binding.folderNameEditText)

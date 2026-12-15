@@ -165,7 +165,7 @@ object InboxExportHelper {
         ExportReminderScheduler.cancelNotification(context)
     }
 
-    private fun toExportMessages(context: Context, messages: List<Message>): List<ExportMessage> {
+    internal fun toExportMessages(context: Context, messages: List<Message>): List<ExportMessage> {
         val simLabels = loadMultiSimLabels(context)
         return messages.map { msg ->
             val attachments = msg.attachment?.attachments

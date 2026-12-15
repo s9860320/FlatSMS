@@ -8,6 +8,7 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
 import org.fossify.messages.R
+import org.fossify.messages.activities.QuickFolderPickerActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.config
 import org.fossify.messages.messaging.isShortCodeWithLetters
@@ -15,16 +16,29 @@ import org.fossify.messages.receivers.DeleteSmsReceiver
 import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
 
+data class NotificationPayload(
+    val messageId: Long,
+    val isMms: Boolean,
+    val date: Int,
+    val threadId: Long,
+    val address: String,
+    val body: String,
+    val sender: String,
+)
+
 /** What the notification of one received message offers to do with that message. */
 class MessageNotification(
     private val context: Context,
-    private val messageId: Long,
-    private val isMms: Boolean,
-    private val threadId: Long,
-    private val address: String,
-    private val body: String,
-    private val sender: String,
+    private val payload: NotificationPayload,
 ) {
+    private val messageId get() = payload.messageId
+    private val isMms get() = payload.isMms
+    private val date get() = payload.date
+    private val threadId get() = payload.threadId
+    private val address get() = payload.address
+    private val body get() = payload.body
+    private val sender get() = payload.sender
+
     val id = getId(messageId, isMms)
 
     // a code is all one wants from the message that carries it, the rest get copied whole
@@ -59,8 +73,14 @@ class MessageNotification(
                 setViewVisibility(R.id.notification_copy, View.VISIBLE)
                 setContentDescription(R.id.notification_copy, getCopyLabel())
                 setOnClickPendingIntent(R.id.notification_copy, getCopyIntent())
+                setViewVisibility(R.id.notification_classify, View.GONE)
             } else {
                 setViewVisibility(R.id.notification_copy, View.GONE)
+                setViewVisibility(R.id.notification_classify, View.VISIBLE)
+                setContentDescription(
+                    R.id.notification_classify, context.getString(R.string.classify_folder)
+                )
+                setOnClickPendingIntent(R.id.notification_classify, getClassifyIntent())
             }
             setContentDescription(R.id.notification_delete, deleteLabel)
             setOnClickPendingIntent(
@@ -92,15 +112,45 @@ class MessageNotification(
             getActionIntent(MarkAsReadReceiver::class.java, MARK_AS_READ)
         )
 
-        // Only offer Copy when a verification code is detected; otherwise keep actions uncluttered
+        val classifyAction = if (code == null) {
+            NotificationCompat.Action(
+                org.fossify.commons.R.drawable.ic_folder_vector,
+                context.getString(R.string.classify_folder),
+                getClassifyIntent()
+            )
+        } else {
+            null
+        }
+
+        // Only offer Copy when a verification code is detected; otherwise offer Classify
         val replyAction = getReplyAction()
         val actions = if (code != null) {
             listOfNotNull(copyAction, replyAction, deleteAction, markAsReadAction)
         } else {
-            listOfNotNull(replyAction, deleteAction, markAsReadAction)
+            listOfNotNull(replyAction, classifyAction, deleteAction)
         }
 
         return actions.take(MAX_ACTIONS)
+    }
+
+    private fun getClassifyIntent(): PendingIntent {
+        val intent = Intent(context, QuickFolderPickerActivity::class.java).apply {
+            putExtra(MESSAGE_ID, messageId)
+            putExtra(IS_MMS, isMms)
+            putExtra(MESSAGE_DATE, date)
+            putExtra(THREAD_ID, threadId)
+            putExtra(THREAD_TEXT, body)
+            putExtra(THREAD_NUMBER, address)
+            putExtra(THREAD_TITLE, sender)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+
+        return PendingIntent.getActivity(
+            context,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun getCopyLabel(): String {

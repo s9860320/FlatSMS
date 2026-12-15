@@ -146,6 +146,7 @@ class SmsReceiver : BroadcastReceiver() {
         context.showReceivedMessageNotification(
             messageId = newMessageId,
             isMms = false,
+            date = message.date,
             address = address,
             senderName = senderName,
             body = body,

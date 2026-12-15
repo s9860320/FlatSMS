@@ -43,6 +43,18 @@
         tools:ignore="UseAppTint" />
 
     <ImageView
+        android:id="@+id/notification_classify"
+        android:layout_width="@dimen/notification_button_size"
+        android:layout_height="@dimen/notification_button_size"
+        android:background="@drawable/notification_button_background"
+        android:contentDescription="@string/classify_folder"
+        android:padding="@dimen/notification_button_padding"
+        android:src="@drawable/ic_folder_vector"
+        android:tint="@color/notification_icon"
+        android:visibility="gone"
+        tools:ignore="UseAppTint" />
+
+    <ImageView
         android:id="@+id/notification_delete"
         android:layout_width="@dimen/notification_button_size"
         android:layout_height="@dimen/notification_button_size"
