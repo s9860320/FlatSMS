@@ -132,7 +132,6 @@
     <string name="move_to_folder">移到資料夾</string>
     <string name="folder_name">資料夾名稱</string>
     <string name="delete_folder_confirmation">要刪除資料夾「%s」嗎？裡面的簡訊會回到收件匣。</string>
-    <string name="copy_value">複製 %s</string>
     <string name="change_date_and_time_format">時間格式</string>
     <string name="manage_blocked_numbers">黑名單</string>
     <string name="enable_recycle_bin">開啟回收桶</string>

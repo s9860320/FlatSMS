@@ -156,7 +156,7 @@ class MessageNotification(
     private fun getCopyLabel(): String {
         val showsMessage = context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE
         return if (code != null && showsMessage) {
-            context.getString(R.string.copy_value, code)
+            code
         } else {
             context.getString(org.fossify.commons.R.string.copy)
         }

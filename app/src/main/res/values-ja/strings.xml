@@ -118,7 +118,6 @@
     <string name="move_to_folder">フォルダへ移動</string>
     <string name="folder_name">フォルダ名</string>
     <string name="delete_folder_confirmation">フォルダ「%s」を削除しますか？中のメッセージは受信トレイに戻ります。</string>
-    <string name="copy_value">%s をコピー</string>
     <string name="enable_recycle_bin">ゴミ箱を有効にする</string>
     <string name="enable_recycle_bin_summary">削除したメッセージはゴミ箱へ移動し、30日後に完全削除されます</string>
     <string name="export_markdown">Markdown としてエクスポート</string>

@@ -191,7 +191,6 @@
     <string name="move_to_folder">Move to folder</string>
     <string name="folder_name">Folder name</string>
     <string name="delete_folder_confirmation">Delete the folder \"%s\"? Its messages will return to the inbox.</string>
-    <string name="copy_value">Copy %s</string>
 
     <!--
         Haven't found some strings? There's more at

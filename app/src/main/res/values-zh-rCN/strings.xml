@@ -170,7 +170,6 @@
     <string name="move_to_folder">移到文件夹</string>
     <string name="folder_name">文件夹名称</string>
     <string name="delete_folder_confirmation">要删除文件夹「%s」吗？里面的短信会回到收件箱。</string>
-    <string name="copy_value">复制 %s</string>
     <string name="enable_recycle_bin">开启回收站</string>
     <string name="enable_recycle_bin_summary">删除后会先移至回收站，30 天后才会永久删除</string>
     <string name="export_markdown">导出为 Markdown</string>
