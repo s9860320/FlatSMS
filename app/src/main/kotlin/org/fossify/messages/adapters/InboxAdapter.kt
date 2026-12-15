@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import com.bumptech.glide.Glide
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
-import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisibleIf
@@ -21,13 +20,13 @@ import org.fossify.commons.extensions.setupViewBackground
 import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.models.RadioItem
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.FolderNameDialog
+import org.fossify.messages.dialogs.FolderPickerBottomSheet
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.deleteMessage
 import org.fossify.messages.extensions.foldersDB
@@ -219,19 +218,21 @@ class InboxAdapter(
     }
 
     private fun askMoveToFolder(messages: List<Message>) {
-        ensureBackgroundThread {
-            val folders = activity.foldersDB.getFolders()
-            val targets = listOf(Folder.INBOX_ID to activity.getString(R.string.inbox)) +
-                folders.map { it.id to it.name } +
-                (Folder.NEW_ID to activity.getString(org.fossify.commons.R.string.create_new_folder))
-
-            val items = targets.mapIndexed { index, (folderId, name) -> RadioItem(index, name, folderId) }
-            activity.runOnUiThread {
-                RadioGroupDialog(activity, ArrayList(items), titleId = R.string.move_to_folder) {
-                    moveToFolder(messages, it as Long)
-                }
-            }
+        val subtitle = if (messages.size == 1) {
+            val msg = messages.first()
+            val sender = msg.senderName.ifBlank { msg.senderPhoneNumber }
+            val snippet = msg.body.replace('\n', ' ').trim()
+            if (snippet.isNotBlank()) "$sender · $snippet" else sender
+        } else {
+            null
         }
+        FolderPickerBottomSheet(
+            activity = activity,
+            subtitle = subtitle,
+            includeInbox = true,
+            onSelectFolder = { folderId -> moveToFolder(messages, folderId) },
+            onCreateNewFolder = { moveToFolder(messages, Folder.NEW_ID) }
+        ).show()
     }
 
     private fun refreshAndFinishActMode() {

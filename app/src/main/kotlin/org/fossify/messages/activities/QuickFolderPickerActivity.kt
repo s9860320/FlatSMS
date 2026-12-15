@@ -3,12 +3,12 @@ package org.fossify.messages.activities
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Telephony
-import androidx.appcompat.app.AlertDialog
-import org.fossify.commons.extensions.getAlertDialogBuilder
+import android.view.WindowManager
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.dialogs.FolderNameDialog
+import org.fossify.messages.dialogs.FolderPickerBottomSheet
 import org.fossify.messages.extensions.foldersDB
 import org.fossify.messages.helpers.AgentHandoffHelper
 import org.fossify.messages.helpers.IS_MMS
@@ -24,13 +24,13 @@ import org.fossify.messages.models.Folder
 import org.fossify.messages.models.Message
 
 /**
- * Lightweight transparent dialog activity launched directly from a notification's Classify button.
- * Runs in its own task (excluded from recents, hidden on lock screen) so the main app stays
- * undisturbed in the background.
+ * Lightweight transparent activity launched directly from a notification's Classify button.
+ * Presents a Material 3 Bottom Sheet in its own isolated task (excluded from recents, hidden on
+ * lock screen) so the main app stays undisturbed in the background.
  */
 class QuickFolderPickerActivity : SimpleActivity() {
     private val handoffCountdown = SensitiveHandoffCountdown()
-    private var pickerDialog: AlertDialog? = null
+    private var pickerSheet: FolderPickerBottomSheet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         useDynamicTheme = false
@@ -41,7 +41,7 @@ class QuickFolderPickerActivity : SimpleActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handoffCountdown.cancelOnLeave()
-        dismissPickerDialog()
+        dismissPickerSheet()
         setIntent(intent)
         handleIntent(intent)
     }
@@ -49,15 +49,15 @@ class QuickFolderPickerActivity : SimpleActivity() {
     override fun onStop() {
         super.onStop()
         handoffCountdown.cancelOnLeave()
-        dismissPickerDialog()
+        dismissPickerSheet()
         if (!isChangingConfigurations && !isFinishing) {
             finish()
         }
     }
 
-    private fun dismissPickerDialog() {
-        runCatching { pickerDialog?.dismiss() }
-        pickerDialog = null
+    private fun dismissPickerSheet() {
+        pickerSheet?.dismiss()
+        pickerSheet = null
     }
 
     private fun handleIntent(targetIntent: Intent) {
@@ -95,61 +95,80 @@ class QuickFolderPickerActivity : SimpleActivity() {
     }
 
     private fun showFolderPicker(message: Message) {
-        ensureBackgroundThread {
-            val folders = foldersDB.getFolders()
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                dismissPickerDialog()
-                val labels = folders.map { folder ->
-                    if (folder.hasTargetAgents) "${folder.name} ↗" else folder.name
-                } + getString(org.fossify.commons.R.string.create_new_folder)
+        dismissPickerSheet()
+        val preview = buildSubtitle(message)
+        val sheet = FolderPickerBottomSheet(
+            activity = this,
+            subtitle = preview,
+            includeInbox = false,
+            onSelectFolder = { folderId ->
+                pickerSheet = null
+                clearBackdropDim()
+                fileIntoFolder(message, folderId)
+            },
+            onCreateNewFolder = {
+                pickerSheet = null
+                promptNewFolder(message)
+            },
+            onCancel = { finish() }
+        )
+        pickerSheet = sheet
+        sheet.show()
+    }
 
-                pickerDialog = getAlertDialogBuilder()
-                    .setTitle(R.string.move_to_folder)
-                    .setItems(labels.toTypedArray()) { _, which ->
-                        pickerDialog = null
-                        if (which == folders.size) {
-                            promptNewFolder(message)
-                        } else {
-                            fileIntoFolder(message, folders[which])
-                        }
-                    }
-                    .setNegativeButton(org.fossify.commons.R.string.cancel) { _, _ -> finish() }
-                    .setOnCancelListener { finish() }
-                    .show()
-            }
+    private fun buildSubtitle(message: Message): String {
+        val sender = message.senderName.ifBlank { message.senderPhoneNumber }
+        val snippet = message.body.replace('\n', ' ').trim()
+        return when {
+            sender.isNotBlank() && snippet.isNotBlank() -> "$sender · $snippet"
+            snippet.isNotBlank() -> snippet
+            else -> sender
         }
+    }
+
+    private fun clearBackdropDim() {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        window.setDimAmount(0f)
     }
 
     private fun promptNewFolder(message: Message) {
         FolderNameDialog(this, onCancel = { finish() }) { name ->
             ensureBackgroundThread {
                 val createdId = foldersDB.insertFolder(Folder(name = name))
-                val folder = Folder(id = createdId, name = name)
                 runOnUiThread {
-                    fileIntoFolder(message, folder)
+                    clearBackdropDim()
+                    fileIntoFolder(message, createdId)
                 }
             }
         }
     }
 
-    private fun fileIntoFolder(message: Message, folder: Folder) {
-        AgentHandoffHelper.moveAndHandoff(
-            activity = this,
-            messages = listOf(message),
-            folderId = folder.id,
-            countdown = handoffCountdown,
-            onMoved = {
-                refreshConversations()
-                if (!folder.hasTargetAgents) {
-                    toast(getString(R.string.moved_to_folder, folder.name))
-                }
-            },
-            onFinished = {
-                if (!isFinishing && !isDestroyed) {
+    private fun fileIntoFolder(message: Message, folderId: Long) {
+        ensureBackgroundThread {
+            val folder = foldersDB.getFolder(folderId)
+            runOnUiThread {
+                if (folder == null || isFinishing || isDestroyed) {
                     finish()
+                    return@runOnUiThread
                 }
+                AgentHandoffHelper.moveAndHandoff(
+                    activity = this,
+                    messages = listOf(message),
+                    folderId = folder.id,
+                    countdown = handoffCountdown,
+                    onMoved = {
+                        refreshConversations()
+                        if (!folder.hasTargetAgents) {
+                            toast(getString(R.string.moved_to_folder, folder.name))
+                        }
+                    },
+                    onFinished = {
+                        if (!isFinishing && !isDestroyed) {
+                            finish()
+                        }
+                    }
+                )
             }
-        )
+        }
     }
 }

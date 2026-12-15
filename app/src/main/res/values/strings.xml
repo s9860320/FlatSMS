@@ -218,13 +218,18 @@
     <string name="classify_folder">Classify</string>
     <string name="moved_to_folder">Moved to \"%s\"</string>
     <string name="folder_target_agents">Share with app</string>
+    <string name="folder_target_agents_subtitle">Messages moved into this folder automatically open in the selected app.</string>
     <string name="no_target_agent">None (offline only)</string>
+    <string name="folder_auto_handoff_caption">Auto-share with %s</string>
+    <string name="folder_local_only_caption">Local only</string>
     <string name="digital_assistants">Digital assistants</string>
     <string name="no_digital_assistants_found">No installed digital assistants support text sharing</string>
+    <string name="other_apps_count">Other apps (%d)</string>
     <string name="show_other_apps">Show other apps</string>
     <string name="hide_other_apps">Hide other apps</string>
     <string name="choose_target_app">Send to</string>
     <string name="handoff_too_large">Selection is too large to share at once; please share in smaller batches.</string>
-    <string name="sensitive_handoff_warning">Sensitive SMS, sharing in %ds</string>
+    <string name="sensitive_handoff_warning">Sensitive SMS · sharing in %ds</string>
+    <string name="sensitive_handoff_warning_target">Sensitive SMS · %1$ds to %2$s</string>
     <string name="sensitive_handoff_cancelled">Cancelled; sensitive message returned to inbox.</string>
 </resources>

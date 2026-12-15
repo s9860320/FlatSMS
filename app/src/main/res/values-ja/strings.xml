@@ -140,14 +140,19 @@
     <string name="classify_folder">分類</string>
     <string name="moved_to_folder">「%s」に移動しました</string>
     <string name="folder_target_agents">共有先アプリ</string>
+    <string name="folder_target_agents_subtitle">このフォルダに分類すると、選択したアプリを自動で開き内容を渡します</string>
     <string name="no_target_agent">なし（オフラインのみ）</string>
+    <string name="folder_auto_handoff_caption">%s に自動共有</string>
+    <string name="folder_local_only_caption">ローカルのみ</string>
     <string name="digital_assistants">デジタルアシスタント</string>
     <string name="no_digital_assistants_found">テキスト共有に対応したデジタルアシスタントが見つかりません</string>
+    <string name="other_apps_count">その他のアプリ (%d)</string>
     <string name="show_other_apps">その他のアプリを表示</string>
     <string name="hide_other_apps">その他のアプリを隠す</string>
-    <string name="choose_target_app">共有先を選択</string>
+    <string name="choose_target_app">送信先</string>
     <string name="handoff_too_large">選択内容が大きすぎるため一度に共有できません。分けて処理してください。</string>
-    <string name="sensitive_handoff_warning">認証コード・ログインURL、%d秒後に共有</string>
+    <string name="sensitive_handoff_warning">機密SMS · %d秒後に共有</string>
+    <string name="sensitive_handoff_warning_target">機密SMS · %1$d秒後に %2$s へ</string>
     <string name="sensitive_handoff_cancelled">キャンセルしました。該当メッセージを受信トレイに戻しました。</string>
 </resources>
 
