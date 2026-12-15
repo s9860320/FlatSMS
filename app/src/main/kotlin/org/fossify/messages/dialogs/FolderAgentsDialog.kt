@@ -3,8 +3,8 @@ package org.fossify.messages.dialogs
 import android.app.Activity
 import android.util.TypedValue
 import android.view.View
-import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.TextView
 import org.fossify.commons.extensions.getAlertDialogBuilder
@@ -18,7 +18,7 @@ import org.fossify.messages.helpers.HandoffApp
 import org.fossify.messages.models.Folder
 
 /**
- * Lets the user pick which installed apps a folder hands messages off to.
+ * Lets the user pick at most one installed app a folder hands messages off to.
  * Defaults to Android digital assistants (ACTION_ASSIST & ACTION_SEND), with a collapsible
  * "Show other apps" section for any other text-sharing app.
  */
@@ -27,16 +27,19 @@ class FolderAgentsDialog(
     folder: Folder,
     private val callback: (selectedPackages: List<String>) -> Unit,
 ) {
-    private val selected = folder.targetAgentPackages().toMutableSet()
+    private var selectedPackage: String? = folder.targetAgentPackages().firstOrNull()
+    private val radioButtons = mutableListOf<Pair<String?, RadioButton>>()
 
     init {
         ensureBackgroundThread {
             val allApps = AgentHandoffHelper.queryAvailableApps(activity)
             val installedPackages = allApps.map { it.packageName }.toSet()
-            selected.retainAll(installedPackages)
+            if (selectedPackage !in installedPackages) {
+                selectedPackage = null
+            }
             val assistants = allApps.filter { it.isAssistant }
             val others = allApps.filterNot { it.isAssistant }
-            val hasSelectedOther = others.any { it.packageName in selected }
+            val hasSelectedOther = others.any { it.packageName == selectedPackage }
 
             activity.runOnUiThread {
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
@@ -45,7 +48,8 @@ class FolderAgentsDialog(
 
                 activity.getAlertDialogBuilder()
                     .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ ->
-                        callback(selected.intersect(installedPackages).toList())
+                        val chosen = selectedPackage?.takeIf { it in installedPackages }
+                        callback(listOfNotNull(chosen))
                     }
                     .setNegativeButton(org.fossify.commons.R.string.cancel, null)
                     .apply {
@@ -68,6 +72,7 @@ class FolderAgentsDialog(
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, pad / 2)
 
+            addView(optionRadioButton(null, activity.getString(R.string.no_target_agent), textColor))
             addView(sectionHeader(activity.getString(R.string.digital_assistants), primaryColor))
 
             if (assistants.isEmpty()) {
@@ -80,7 +85,9 @@ class FolderAgentsDialog(
                     }
                 )
             } else {
-                assistants.forEach { app -> addView(appCheckBox(app, textColor)) }
+                assistants.forEach { app ->
+                    addView(optionRadioButton(app.packageName, app.label, textColor))
+                }
             }
 
             if (others.isNotEmpty()) {
@@ -100,7 +107,9 @@ class FolderAgentsDialog(
         val othersContainer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (expandInitially) View.VISIBLE else View.GONE
-            others.forEach { app -> addView(appCheckBox(app, textColor)) }
+            others.forEach { app ->
+                addView(optionRadioButton(app.packageName, app.label, textColor))
+            }
         }
 
         val toggle = TextView(activity).apply {
@@ -132,14 +141,23 @@ class FolderAgentsDialog(
         }
     }
 
-    private fun appCheckBox(app: HandoffApp, textColor: Int): CheckBox {
-        return CheckBox(activity).apply {
-            text = app.label
+    private fun optionRadioButton(packageName: String?, label: String, textColor: Int): RadioButton {
+        val button = RadioButton(activity).apply {
+            text = label
             setTextColor(textColor)
-            isChecked = app.packageName in selected
-            setOnCheckedChangeListener { _, isChecked ->
-                if (isChecked) selected.add(app.packageName) else selected.remove(app.packageName)
+            isChecked = selectedPackage == packageName
+            setOnClickListener {
+                selectPackage(packageName)
             }
+        }
+        radioButtons.add(packageName to button)
+        return button
+    }
+
+    private fun selectPackage(packageName: String?) {
+        selectedPackage = packageName
+        radioButtons.forEach { (pkg, radio) ->
+            radio.isChecked = pkg == packageName
         }
     }
 

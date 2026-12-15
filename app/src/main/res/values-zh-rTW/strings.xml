@@ -156,12 +156,13 @@
     <string name="classify_folder">分類</string>
     <string name="moved_to_folder">已移至「%s」</string>
     <string name="folder_target_agents">綁定分享 App</string>
+    <string name="no_target_agent">無（僅本機歸檔）</string>
     <string name="digital_assistants">數位助理</string>
     <string name="no_digital_assistants_found">尚未偵測到支援文字分享的數位助理</string>
     <string name="show_other_apps">顯示其他 App</string>
     <string name="hide_other_apps">收合其他 App</string>
     <string name="choose_target_app">交給</string>
     <string name="handoff_too_large">選取內容過大無法一次交接，請分批處理。</string>
-    <string name="sensitive_handoff_warning">此簡訊包含驗證碼或登入連結，%d 秒後交出…</string>
+    <string name="sensitive_handoff_warning">含驗證碼或登入連結，%d 秒後交出</string>
     <string name="sensitive_handoff_cancelled">已取消，含敏感內容的簡訊已退回收件匣。</string>
 </resources>

@@ -5,11 +5,23 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.appcompat.app.AlertDialog
-import org.fossify.commons.extensions.getAlertDialogBuilder
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
@@ -78,7 +90,7 @@ object AgentHandoffHelper {
 
     /**
      * Single shared entry point for moving messages into a folder and optionally handing them off
-     * to the folder's bound target apps. Used by drag-drop, multi-select menu, and notification picker.
+     * to the folder's bound target app. Used by drag-drop, multi-select menu, and notification picker.
      */
     fun moveAndHandoff(
         activity: Activity,
@@ -162,75 +174,24 @@ object AgentHandoffHelper {
                     return@runOnUiThread
                 }
 
-                dispatchToTargets(activity, folder, markdown, onFinished)
+                dispatchToTarget(activity, folder, markdown, onFinished)
             }
         }
     }
 
-    private fun dispatchToTargets(
+    private fun dispatchToTarget(
         activity: Activity,
         folder: Folder,
         markdown: String,
         onFinished: () -> Unit,
     ) {
-        val packages = folder.targetAgentPackages()
-        if (packages.size == 1) {
-            startDirectOrFallback(activity, packages.first(), folder.name, markdown)
-            onFinished()
-            return
+        val targetPackage = folder.targetAgentPackages().firstOrNull()
+        if (targetPackage != null) {
+            startDirectOrFallback(activity, targetPackage, folder.name, markdown)
+        } else {
+            startSystemChooser(activity, folder.name, markdown)
         }
-
-        val installed = resolveInstalledTargets(activity, packages)
-        when {
-            installed.isEmpty() -> {
-                startSystemChooser(activity, folder.name, markdown)
-                onFinished()
-            }
-            installed.size == 1 -> {
-                startDirectOrFallback(activity, installed.first().first, folder.name, markdown)
-                onFinished()
-            }
-            else -> showTargetChooserDialog(activity, folder.name, installed, markdown, onFinished)
-        }
-    }
-
-    private fun resolveInstalledTargets(
-        context: Context,
-        packages: List<String>,
-    ): List<Pair<String, String>> {
-        val pm = context.packageManager
-        return packages.mapNotNull { pkg ->
-            val probe = Intent(Intent.ACTION_SEND).apply {
-                type = TXT_MIME_TYPE
-                setPackage(pkg)
-            }
-            val resolved = pm.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY) ?: return@mapNotNull null
-            val label = runCatching {
-                pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
-            }.getOrElse {
-                resolved.loadLabel(pm).toString()
-            }.ifBlank { pkg }
-            pkg to label
-        }
-    }
-
-    private fun showTargetChooserDialog(
-        activity: Activity,
-        folderName: String,
-        targets: List<Pair<String, String>>,
-        markdown: String,
-        onFinished: () -> Unit,
-    ) {
-        val labels = targets.map { it.second }.toTypedArray()
-        activity.getAlertDialogBuilder()
-            .setTitle(R.string.choose_target_app)
-            .setItems(labels) { _, which ->
-                startDirectOrFallback(activity, targets[which].first, folderName, markdown)
-                onFinished()
-            }
-            .setNegativeButton(org.fossify.commons.R.string.cancel) { _, _ -> onFinished() }
-            .setOnCancelListener { onFinished() }
-            .show()
+        onFinished()
     }
 
     private fun startDirectOrFallback(
@@ -274,12 +235,13 @@ object AgentHandoffHelper {
 
 /**
  * Manages the 5-second undo countdown when sensitive messages (OTP or login link) are moved into
- * a folder bound to external apps. Leaving the screen during countdown cancels cleanly so Android
- * 10+ background activity launch restrictions never silently drop the handoff.
+ * a folder bound to an external app. Renders as a translucent single-line bottom floating bar
+ * with a compact Undo button on the right so it never blocks the foreground UI.
  */
 class SensitiveHandoffCountdown {
     private val handler = Handler(Looper.getMainLooper())
-    private var dialog: AlertDialog? = null
+    private var barView: View? = null
+    private var messageView: TextView? = null
     private var ticker: Runnable? = null
     private var activeRevert: (() -> Unit)? = null
     private var activeFinish: (() -> Unit)? = null
@@ -313,31 +275,22 @@ class SensitiveHandoffCountdown {
         }
         activeFinish = onFinished
 
-        val alert = activity.getAlertDialogBuilder()
-            .setMessage(
-                activity.getString(
-                    R.string.sensitive_handoff_warning,
-                    AgentHandoffHelper.COUNTDOWN_SECONDS
-                )
-            )
-            .setNegativeButton(org.fossify.commons.R.string.undo) { _, _ ->
-                clearState()
-                revertSensitive()
-                activity.toast(R.string.sensitive_handoff_cancelled)
-                if (cleanMessages.isNotEmpty() && !activity.isFinishing && !activity.isDestroyed) {
-                    AgentHandoffHelper.launchHandoff(activity, folder, cleanMessages, onFinished)
-                } else {
-                    onFinished()
-                }
+        val onUndo = {
+            clearState()
+            revertSensitive()
+            activity.toast(R.string.sensitive_handoff_cancelled)
+            if (cleanMessages.isNotEmpty() && !activity.isFinishing && !activity.isDestroyed) {
+                AgentHandoffHelper.launchHandoff(activity, folder, cleanMessages, onFinished)
+            } else {
+                onFinished()
             }
-            .setCancelable(false)
-            .create()
-        dialog = alert
-        alert.show()
+        }
+
+        showFloatingBar(activity, onUndo)
 
         val runnable = object : Runnable {
             override fun run() {
-                if (dialog == null || activity.isFinishing || activity.isDestroyed) {
+                if (barView == null || activity.isFinishing || activity.isDestroyed) {
                     return
                 }
                 val remainingMs = deadline - SystemClock.elapsedRealtime()
@@ -347,7 +300,7 @@ class SensitiveHandoffCountdown {
                 } else {
                     val secs = ((remainingMs + AgentHandoffHelper.MS_PER_SECOND - 1L) /
                         AgentHandoffHelper.MS_PER_SECOND).toInt().coerceAtLeast(1)
-                    dialog?.setMessage(activity.getString(R.string.sensitive_handoff_warning, secs))
+                    messageView?.text = activity.getString(R.string.sensitive_handoff_warning, secs)
                     handler.postDelayed(this, AgentHandoffHelper.TICK_MS)
                 }
             }
@@ -356,11 +309,94 @@ class SensitiveHandoffCountdown {
         handler.postDelayed(runnable, AgentHandoffHelper.TICK_MS)
     }
 
-    /** Called from Activity.onStop / onUserLeaveHint: leaving during countdown equals cancel. */
+    /** Called from Activity.onStop: leaving during countdown equals cancel. */
     fun cancelOnLeave() {
-        if (dialog != null) {
+        if (barView != null) {
             cancel(revertedByLeave = true)
         }
+    }
+
+    private fun showFloatingBar(activity: Activity, onUndo: () -> Unit) {
+        val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+        val density = activity.resources.displayMetrics.density
+        val hMargin = (BAR_HORIZONTAL_MARGIN_DP * density).toInt()
+        val baseBottomMargin = (BAR_BOTTOM_MARGIN_DP * density).toInt()
+        val hPad = (BAR_HORIZONTAL_PADDING_DP * density).toInt()
+        val vPad = (BAR_VERTICAL_PADDING_DP * density).toInt()
+        val btnHPad = (BUTTON_HORIZONTAL_PADDING_DP * density).toInt()
+        val btnVPad = (BUTTON_VERTICAL_PADDING_DP * density).toInt()
+        val btnMarginStart = (BUTTON_MARGIN_START_DP * density).toInt()
+
+        val textView = TextView(activity).apply {
+            text = activity.getString(
+                R.string.sensitive_handoff_warning,
+                AgentHandoffHelper.COUNTDOWN_SECONDS
+            )
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, BAR_TEXT_SP)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val undoButton = TextView(activity).apply {
+            text = activity.getString(org.fossify.commons.R.string.undo)
+            setTextColor(activity.getProperPrimaryColor())
+            setTypeface(typeface, Typeface.BOLD)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, BUTTON_TEXT_SP)
+            setPadding(btnHPad, btnVPad, btnHPad, btnVPad)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = BUTTON_CORNER_RADIUS_DP * density
+                setColor(BUTTON_BG_COLOR)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                marginStart = btnMarginStart
+            }
+            setOnClickListener { onUndo() }
+        }
+
+        val bar = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(hPad, vPad, hPad, vPad)
+            elevation = BAR_ELEVATION_DP * density
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = BAR_CORNER_RADIUS_DP * density
+                setColor(BAR_BG_COLOR)
+            }
+            addView(textView)
+            addView(undoButton)
+        }
+
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM
+        ).apply {
+            leftMargin = hMargin
+            rightMargin = hMargin
+            bottomMargin = baseBottomMargin
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(bar) { view, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            val lp = view.layoutParams as? FrameLayout.LayoutParams
+            if (lp != null) {
+                lp.bottomMargin = baseBottomMargin + navBottom
+                view.layoutParams = lp
+            }
+            insets
+        }
+
+        barView = bar
+        messageView = textView
+        root.addView(bar, params)
+        ViewCompat.requestApplyInsets(bar)
     }
 
     private fun cancel(revertedByLeave: Boolean) {
@@ -378,7 +414,27 @@ class SensitiveHandoffCountdown {
         ticker = null
         activeRevert = null
         activeFinish = null
-        runCatching { dialog?.dismiss() }
-        dialog = null
+        barView?.let { view ->
+            (view.parent as? ViewGroup)?.removeView(view)
+        }
+        barView = null
+        messageView = null
+    }
+
+    companion object {
+        private const val BAR_BG_COLOR = 0xCC1C1C1E.toInt()
+        private const val BUTTON_BG_COLOR = 0x26FFFFFF
+        private const val BAR_CORNER_RADIUS_DP = 16f
+        private const val BUTTON_CORNER_RADIUS_DP = 10f
+        private const val BAR_ELEVATION_DP = 6f
+        private const val BAR_HORIZONTAL_MARGIN_DP = 16
+        private const val BAR_BOTTOM_MARGIN_DP = 16
+        private const val BAR_HORIZONTAL_PADDING_DP = 16
+        private const val BAR_VERTICAL_PADDING_DP = 10
+        private const val BUTTON_HORIZONTAL_PADDING_DP = 12
+        private const val BUTTON_VERTICAL_PADDING_DP = 6
+        private const val BUTTON_MARGIN_START_DP = 12
+        private const val BAR_TEXT_SP = 14f
+        private const val BUTTON_TEXT_SP = 13f
     }
 }
