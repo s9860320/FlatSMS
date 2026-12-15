@@ -1,0 +1,5 @@
+FlatSMS 1.2.0:
+- 1-tap notification "Classify" action opens a Material 3 bottom sheet to file SMS into folders without leaving your current app
+- Optional per-folder single-app handoff (dynamically discovers installed digital assistants and text-sharing apps, keeping 0 INTERNET permission)
+- 5-second frosted bottom countdown pill with Undo and prompt-injection notice header for sensitive SMS (OTPs and login links)
+- Show bare OTP digits in expanded notification copy button to prevent truncation
